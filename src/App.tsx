@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { FileDrop } from './components/FileDrop'
+import { PeriodDetail } from './components/PeriodDetail'
+import { Timeline } from './components/Timeline'
+import { Toolbar } from './components/Toolbar'
+import sampleJson from './data/sample-life.json?raw'
+import { layoutLife } from './model/layout'
+import { currentMonth } from './model/month'
+import { parseLife, type Life } from './model/schema'
+import { clearFile, loadFile, loadView, saveFile, saveView, type View } from './storage'
+
+interface Source {
+  life: Life
+  isSample: boolean
+}
+
+interface Message {
+  title: string
+  details: string[]
+}
+
+function sampleSource(): Source {
+  const result = parseLife(sampleJson)
+  if (!result.ok) throw new Error(result.errors.join('\n'))
+  return { life: result.life, isSample: true }
+}
+
+function initialSource(): Source {
+  const stored = loadFile()
+  const result = stored === null ? null : parseLife(stored)
+  return result?.ok ? { life: result.life, isSample: false } : sampleSource()
+}
+
+function downloadSample() {
+  const url = URL.createObjectURL(new Blob([sampleJson], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'sample-life.json'
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export default function App() {
+  const [source, setSource] = useState(initialSource)
+  const [openCount, setOpenCount] = useState(0)
+  const [view, setView] = useState(loadView)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [message, setMessage] = useState<Message | null>(null)
+  const [now] = useState(() => currentMonth())
+
+  const layout = useMemo(() => layoutLife(source.life, now), [source, now])
+  const selectedTrack = layout.tracks.find((track) =>
+    track.periods.some((placed) => placed.id === selectedId),
+  )
+  const selected = selectedTrack?.periods.find((placed) => placed.id === selectedId)
+
+  useEffect(() => {
+    document.title = `${source.life.name}: life timeline`
+  }, [source])
+
+  const show = useCallback((next: Source, nextMessage: Message | null) => {
+    setSource(next)
+    setOpenCount((count) => count + 1)
+    setSelectedId(null)
+    setMessage(nextMessage)
+  }, [])
+
+  const openFile = useCallback(
+    async (file: File) => {
+      let json: string
+      try {
+        json = await file.text()
+      } catch {
+        setMessage({ title: `${file.name} could not be read`, details: [] })
+        return
+      }
+      const result = parseLife(json)
+      if (!result.ok) {
+        setMessage({ title: `${file.name} could not be opened`, details: result.errors })
+        return
+      }
+      const remembered = saveFile(json)
+      if (!remembered) clearFile()
+      show(
+        { life: result.life, isSample: false },
+        remembered
+          ? null
+          : {
+              title: 'Your timeline is open, but this browser could not remember it',
+              details: ['You will need to open the file again next time.'],
+            },
+      )
+    },
+    [show],
+  )
+
+  const closeDetail = useCallback(() => {
+    document.getElementById(`period-${selectedId}`)?.focus({ preventScroll: true })
+    setSelectedId(null)
+  }, [selectedId])
+
+  const changeView = (next: View) => {
+    setView(next)
+    saveView(next)
+  }
+
+  return (
+    <div className="app">
+      <header>
+        <h1>{source.life.name}</h1>
+        <Toolbar
+          view={view}
+          onViewChange={changeView}
+          onOpen={openFile}
+          onDownloadSample={downloadSample}
+          onBackToSample={
+            source.isSample
+              ? undefined
+              : () => {
+                  clearFile()
+                  show(sampleSource(), null)
+                }
+          }
+        />
+      </header>
+
+      {message && (
+        <div className="message" role="alert">
+          <div>
+            <p>{message.title}</p>
+            {message.details.length > 0 && (
+              <ul>
+                {message.details.map((detail, index) => (
+                  <li key={index}>{detail}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button type="button" onClick={() => setMessage(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <main>
+        <Timeline
+          key={openCount}
+          layout={layout}
+          orientation={view.orientation}
+          zoom={view.zoom}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
+        {selectedTrack && selected && (
+          <PeriodDetail track={selectedTrack} placed={selected} onClose={closeDetail} />
+        )}
+      </main>
+
+      <FileDrop onFile={openFile} />
+    </div>
+  )
+}

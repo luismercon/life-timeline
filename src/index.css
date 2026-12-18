@@ -1,0 +1,891 @@
+:root {
+  --ink: #15181d;
+  --muted: #555d67;
+  --land: #ffffff;
+  --zone: #edf1f3;
+  --rule: #d3dade;
+  --focus: #0b5fd9;
+
+  font: 16px/1.35 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--land);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 32px;
+  padding: 16px 24px;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.toolbar button,
+.message button,
+.detail-close {
+  height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--land);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toolbar button:hover:not(:disabled),
+.message button:hover,
+.detail-close:hover {
+  background: var(--zone);
+}
+
+.toolbar button:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+
+.toolbar button.primary {
+  background: var(--ink);
+  color: var(--land);
+}
+
+.toolbar button.primary:hover {
+  background: #343a43;
+}
+
+.toggle {
+  display: flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  overflow: clip;
+}
+
+.toggle label {
+  position: relative;
+  cursor: pointer;
+}
+
+.toggle-face {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 33px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.toggle label:hover .toggle-face {
+  background: var(--zone);
+}
+
+.toggle input:checked + .toggle-face {
+  background: var(--ink);
+  color: var(--land);
+}
+
+.toggle input:focus-visible + .toggle-face {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.toggle svg[data-orientation='vertical'] {
+  rotate: 90deg;
+}
+
+.zoom,
+.files {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zoom label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.zoom input {
+  width: 140px;
+  height: 36px;
+  accent-color: var(--ink);
+}
+
+/* Messages ---------------------------------------------------------------- */
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px;
+  background: #fff0ee;
+  border-block: 1.5px solid #c4231f;
+}
+
+.message p {
+  font-weight: 700;
+}
+
+.message ul {
+  max-height: 24vh;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.message li {
+  margin-block: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Timeline ---------------------------------------------------------------- */
+
+main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1.5px solid var(--ink);
+}
+
+.scroller:focus-visible {
+  outline-offset: -3px;
+}
+
+.sheet {
+  display: grid;
+  width: max-content;
+}
+
+.horizontal {
+  scroll-padding: var(--axis-cross) 24px 0 calc(var(--head-main) + 24px);
+}
+
+.horizontal .sheet {
+  grid-template: var(--axis-cross) var(--plane-cross) / var(--head-main) calc(var(--plane-main) + 2 * var(--lead));
+}
+
+.vertical {
+  scroll-padding: calc(var(--head-main) + 24px) 0 24px var(--axis-cross);
+}
+
+.vertical .sheet {
+  grid-template: var(--head-main) calc(var(--plane-main) + 2 * var(--lead)) / var(--axis-cross) var(--plane-cross);
+}
+
+.corner,
+.axis,
+.heads {
+  position: sticky;
+  z-index: 5;
+  background: var(--land);
+}
+
+.corner {
+  z-index: 6;
+  top: 0;
+  left: 0;
+  grid-area: 1 / 1;
+}
+
+.plane {
+  position: relative;
+  grid-area: 2 / 2;
+}
+
+.axis {
+  overflow: clip;
+}
+
+/* Room for a station that sits right at the start or end of the axis. */
+.horizontal :is(.plane, .ticks) {
+  margin-inline: var(--lead);
+}
+
+.vertical :is(.plane, .ticks) {
+  margin-block: var(--lead);
+}
+
+.ticks {
+  position: relative;
+}
+
+.horizontal .ticks {
+  height: 100%;
+}
+
+.vertical .ticks {
+  height: var(--plane-main);
+}
+
+.horizontal .axis {
+  top: 0;
+  grid-area: 1 / 2;
+}
+
+.horizontal .heads {
+  left: 0;
+  grid-area: 2 / 1;
+}
+
+.vertical .axis {
+  left: 0;
+  grid-area: 2 / 1;
+}
+
+.vertical .heads {
+  top: 0;
+  grid-area: 1 / 2;
+}
+
+.tick {
+  position: absolute;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tick.month {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.horizontal .tick {
+  bottom: 0;
+  height: 26px;
+  padding: 4px 0 0 6px;
+  border-left: 1.5px solid var(--ink);
+}
+
+.vertical .tick {
+  right: 0;
+  width: 100%;
+  padding: 5px 8px 0 0;
+  border-top: 1.5px solid var(--ink);
+  text-align: right;
+}
+
+.tick[data-covered] {
+  color: transparent;
+}
+
+.tick.month {
+  border-color: var(--rule) !important;
+}
+
+.flag {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--land);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.horizontal .flag {
+  bottom: 4px;
+  width: 78px;
+  height: 26px;
+}
+
+.vertical .flag {
+  right: 0;
+  width: 68px;
+  height: 24px;
+}
+
+.head {
+  position: absolute;
+  display: flex;
+  gap: 10px;
+  overflow: clip;
+  font-weight: 700;
+}
+
+.head-name {
+  overflow: hidden;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The badge sits exactly where the line begins. */
+.horizontal .head {
+  padding: calc(var(--band-pad) + var(--line-at) - 16px) 8px 0 24px;
+}
+
+.vertical .head {
+  align-items: center;
+  padding: 0 8px 0 calc(var(--band-pad) + var(--line-at) - 16px);
+}
+
+.badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.zone,
+.guide,
+.gap,
+.segment,
+.terminus,
+.connector,
+.station,
+.period {
+  position: absolute;
+}
+
+.zone {
+  background: var(--zone);
+}
+
+.guide {
+  background: rgb(21 24 29 / 16%);
+}
+
+.segment,
+.terminus {
+  background: var(--line);
+}
+
+/* Brighter, but the same hue, so a track never looks like another one. */
+.segment[data-shade='1'],
+.terminus[data-shade='1'] {
+  background: oklch(from var(--line) min(l + 0.12, 0.8) c calc(h + 6));
+}
+
+.horizontal .segment[data-ongoing] {
+  clip-path: polygon(
+    0 var(--inset),
+    calc(100% - var(--head)) var(--inset),
+    calc(100% - var(--head)) 0,
+    100% 50%,
+    calc(100% - var(--head)) 100%,
+    calc(100% - var(--head)) calc(100% - var(--inset)),
+    0 calc(100% - var(--inset))
+  );
+}
+
+.vertical .segment[data-ongoing] {
+  clip-path: polygon(
+    var(--inset) 0,
+    var(--inset) calc(100% - var(--head)),
+    0 calc(100% - var(--head)),
+    50% 100%,
+    100% calc(100% - var(--head)),
+    calc(100% - var(--inset)) calc(100% - var(--head)),
+    calc(100% - var(--inset)) 0
+  );
+}
+
+.gap {
+  background: radial-gradient(circle, var(--line) 1.8px, transparent 2.2px) center / 10px 4px;
+}
+
+.vertical .gap {
+  background-size: 4px 10px;
+}
+
+.station {
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--land);
+}
+
+.connector {
+  background: var(--ink);
+}
+
+.period {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+
+.period:hover,
+.period[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--line) 15%, transparent);
+}
+
+.period:focus-visible {
+  z-index: 3;
+  outline-offset: -3px;
+}
+
+/* Short periods keep their true size but get a target that can be hit. */
+.period[data-short] {
+  z-index: 2;
+}
+
+.period[data-short]::after {
+  position: absolute;
+  content: '';
+}
+
+.horizontal .period[data-short]::after {
+  inset: 0 calc(50% - 12px);
+}
+
+.vertical .period[data-short]::after {
+  inset: calc(50% - 12px) 0;
+}
+
+.horizontal .period {
+  justify-content: flex-end;
+  padding: 0 0 calc(var(--lane) - var(--line-at) + 15px) 13px;
+}
+
+.vertical .period {
+  padding: 2px 4px 0 calc(var(--line-at) + 18px);
+}
+
+/* Labels follow along while their period is on screen. */
+.label {
+  position: sticky;
+  display: block;
+  max-width: 100%;
+}
+
+.horizontal .label {
+  left: calc(var(--head-main) + 13px);
+}
+
+.vertical .label {
+  top: calc(var(--head-main) + 4px);
+}
+
+.label-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--title-lines, 2);
+}
+
+.label-dates {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+
+.horizontal .label-dates {
+  white-space: nowrap;
+}
+
+/* The lines run in from the start of the life, once per orientation. */
+@media (prefers-reduced-motion: no-preference) {
+  .horizontal .lines {
+    animation: run-right 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .vertical .lines {
+    animation: run-down 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes run-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes run-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Sign -------------------------------------------------------------------- */
+
+.board {
+  display: flex;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 12px 24px 14px;
+  border-top: 3px solid var(--ink);
+  background: var(--ink);
+  box-shadow: inset 0 2px 0 var(--land);
+  color: var(--land);
+}
+
+.board-month {
+  flex: none;
+  min-width: 5.2em;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-tracks {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px 20px;
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.board-tracks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.board-text {
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.board-name,
+.board-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-name {
+  color: #b4bdc7;
+  font-size: 0.8125rem;
+}
+
+.board-title {
+  font-weight: 700;
+}
+
+.board-tracks li[data-empty] .badge {
+  opacity: 0.45;
+}
+
+.board-tracks li[data-empty] .board-title {
+  color: #98a2ad;
+  font-weight: 500;
+}
+
+/* Period detail ----------------------------------------------------------- */
+
+.detail {
+  position: absolute;
+  z-index: 10;
+  right: 24px;
+  bottom: 124px;
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 150px);
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--land);
+  box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
+}
+
+.detail:focus {
+  outline: none;
+}
+
+.detail-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 80px;
+  font-weight: 600;
+}
+
+.detail h2 {
+  margin-top: 12px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.detail-dates {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.detail-dates span {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.detail-location {
+  margin-top: 10px;
+}
+
+.detail-description {
+  margin-top: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.detail-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* File drop --------------------------------------------------------------- */
+
+.drop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border: 10px solid var(--focus);
+  background: rgb(255 255 255 / 92%);
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Phones ------------------------------------------------------------------ */
+
+@media (max-width: 700px) {
+  header {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .toolbar {
+    gap: 8px;
+    width: 100%;
+  }
+
+  .toolbar button,
+  .toggle-face {
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+
+  /* Two rows: direction and opening a file, then zoom and the rest. */
+  .zoom,
+  .files {
+    display: contents;
+  }
+
+  .toolbar .primary {
+    flex: 1;
+  }
+
+  .zoom input,
+  .zoom button,
+  .files button:not(.primary) {
+    order: 1;
+  }
+
+  .zoom label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .zoom input {
+    flex: 1;
+    width: 0;
+    min-width: 60px;
+  }
+
+  .message {
+    padding-inline: 12px;
+  }
+
+  .horizontal .head {
+    padding-left: 12px;
+  }
+
+  .horizontal .head-name {
+    display: none;
+  }
+
+  .vertical .head {
+    gap: 6px;
+    padding-right: 2px;
+    font-size: 0.8125rem;
+  }
+
+  .vertical .flag {
+    width: 58px;
+    font-size: 0.75rem;
+  }
+
+  .vertical .badge {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+
+  .vertical .head {
+    padding-left: calc(var(--band-pad) + var(--line-at) - 14px);
+  }
+
+  /* The month takes the first cell, the tracks fill the rest. */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 6px 12px;
+    max-height: 30vh;
+    padding: 10px 12px 12px;
+    overflow-y: auto;
+  }
+
+  .board-tracks {
+    display: contents;
+  }
+
+  .vertical .period {
+    padding-right: 0;
+    padding-left: calc(var(--line-at) + 14px);
+  }
+
+  .vertical .label-title {
+    font-size: 0.8125rem;
+  }
+
+  .board-month {
+    font-size: 1.375rem;
+  }
+
+  .board .badge {
+    width: 26px;
+    height: 26px;
+    font-size: 0.9375rem;
+  }
+
+  .board-name {
+    display: none;
+  }
+
+  .detail {
+    right: 12px;
+    bottom: 12px;
+    max-height: calc(100% - 24px);
+  }
+}

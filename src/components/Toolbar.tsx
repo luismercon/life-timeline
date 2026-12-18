@@ -1,0 +1,93 @@
+import { useRef } from 'react'
+import type { Orientation } from '../model/geometry'
+import type { View } from '../storage'
+
+interface Props {
+  view: View
+  onViewChange: (view: View) => void
+  onOpen: (file: File) => void
+  onDownloadSample: () => void
+  /** Absent while the sample is already showing. */
+  onBackToSample?: () => void
+}
+
+const ORIENTATIONS: { value: Orientation; label: string }[] = [
+  { value: 'horizontal', label: 'Horizontal' },
+  { value: 'vertical', label: 'Vertical' },
+]
+
+export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackToSample }: Props) {
+  const input = useRef<HTMLInputElement>(null)
+
+  return (
+    <div className="toolbar">
+      <fieldset className="toggle">
+        <legend className="sr-only">Direction of time</legend>
+        {ORIENTATIONS.map(({ value, label }) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="orientation"
+              className="sr-only"
+              checked={view.orientation === value}
+              onChange={() => onViewChange({ ...view, orientation: value })}
+            />
+            <span className="toggle-face">
+              <svg viewBox="0 0 16 16" aria-hidden="true" data-orientation={value}>
+                <path d="M1 4.5h14M1 11.5h14" />
+                <circle cx="5" cy="4.5" r="2" />
+                <circle cx="10.5" cy="11.5" r="2" />
+              </svg>
+              {label}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="zoom">
+        <label htmlFor="zoom">Zoom</label>
+        <input
+          id="zoom"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={view.zoom}
+          onChange={(event) => onViewChange({ ...view, zoom: Number(event.target.value) })}
+        />
+        <button
+          type="button"
+          disabled={view.zoom === 0}
+          onClick={() => onViewChange({ ...view, zoom: 0 })}
+        >
+          Fit whole life
+        </button>
+      </div>
+
+      <div className="files">
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = '' // Lets the same file be opened again after a fix.
+            if (file) onOpen(file)
+          }}
+        />
+        <button type="button" className="primary" onClick={() => input.current?.click()}>
+          Open JSON
+        </button>
+        <button type="button" onClick={onDownloadSample}>
+          Download sample
+        </button>
+        {onBackToSample && (
+          <button type="button" onClick={onBackToSample}>
+            Back to sample
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

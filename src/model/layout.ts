@@ -1,0 +1,168 @@
+import { LINE_COLORS } from './color'
+import { monthName, yearOf, type Month } from './month'
+import type { Life, Period, Track } from './schema'
+
+export interface Span {
+  start: Month
+  /** First month after the span, so end - start is its length in months. */
+  end: Month
+}
+
+export interface PlacedPeriod extends Span {
+  id: string
+  period: Period
+  /** 0 is the main line. Overlapping periods run beside it on 1, 2 and so on. */
+  lane: number
+  /** Alternates along a lane so neighbours can be told apart. */
+  shade: 0 | 1
+  ongoing: boolean
+  /** True when nothing follows directly on the same lane. */
+  terminus: boolean
+}
+
+export interface PlacedTrack {
+  name: string
+  badge: string
+  color: string
+  lanes: number
+  periods: PlacedPeriod[]
+  gaps: Span[]
+}
+
+export interface TimelineLayout extends Span {
+  tracks: PlacedTrack[]
+}
+
+export interface Tick {
+  month: Month
+  label: string
+  kind: 'year' | 'month'
+}
+
+/**
+ * Drawn end of a period. When another period starts in this one's last month,
+ * that changeover month belongs to the newcomer rather than counting as an overlap.
+ */
+function drawnEnd(period: Period, all: Period[], now: Month): Month {
+  if (period.end === null) return Math.max(period.start, now) + 1
+  const handsOver =
+    period.end > period.start &&
+    all.some((other) => other !== period && other.start === period.end)
+  return handsOver ? period.end : period.end + 1
+}
+
+function placePeriods(track: Track, trackIndex: number, now: Month): PlacedPeriod[] {
+  const spans = track.periods
+    .map((period, index) => ({
+      id: `${trackIndex}-${index}`,
+      period,
+      start: period.start,
+      end: drawnEnd(period, track.periods, now),
+    }))
+    .sort((a, b) => a.start - b.start || b.end - a.end)
+
+  const lanes: PlacedPeriod[][] = []
+  return spans.map((span) => {
+    let lane = lanes.findIndex((placed) => placed[placed.length - 1].end <= span.start)
+    if (lane === -1) lane = lanes.push([]) - 1
+
+    const previous = lanes[lane].at(-1)
+    if (previous?.end === span.start) previous.terminus = false
+
+    const placed: PlacedPeriod = {
+      ...span,
+      lane,
+      shade: (lanes[lane].length + lane) % 2 === 0 ? 0 : 1,
+      ongoing: span.period.end === null,
+      terminus: true,
+    }
+    lanes[lane].push(placed)
+    return placed
+  })
+}
+
+/** Stretches between the first and last period that no period covers. */
+function findGaps(periods: PlacedPeriod[]): Span[] {
+  const gaps: Span[] = []
+  let covered = periods[0]?.end ?? 0
+  for (const { start, end } of periods) {
+    if (start > covered) gaps.push({ start: covered, end: start })
+    covered = Math.max(covered, end)
+  }
+  return gaps
+}
+
+/** One letter per track, or two where the first letter is shared. */
+function badgeFor(name: string, names: string[]): string {
+  const letters = [...name]
+  const initial = letters[0].toUpperCase()
+  const shared = names.filter((other) => [...other][0].toUpperCase() === initial).length > 1
+  return shared ? initial + (letters[1] ?? '') : initial
+}
+
+export function layoutLife(life: Life, now: Month): TimelineLayout {
+  const names = life.tracks.map((track) => track.name)
+  const tracks = life.tracks.map((track, index): PlacedTrack => {
+    const periods = placePeriods(track, index, now)
+    return {
+      name: track.name,
+      badge: badgeFor(track.name, names),
+      color: track.color ?? LINE_COLORS[index % LINE_COLORS.length],
+      lanes: Math.max(1, ...periods.map((period) => period.lane + 1)),
+      periods,
+      gaps: findGaps(periods),
+    }
+  })
+
+  const all = tracks.flatMap((track) => track.periods)
+  const first = Math.min(...all.map((period) => period.start))
+  const last = Math.max(...all.map((period) => period.end))
+  return {
+    start: yearOf(first) * 12,
+    end: Math.ceil(last / 12) * 12,
+    tracks,
+  }
+}
+
+export function periodsAt(track: PlacedTrack, month: Month): PlacedPeriod[] {
+  return track.periods.filter((period) => period.start <= month && month < period.end)
+}
+
+const MIN_YEAR_GAP = 46
+const MIN_MONTH_GAP = 30
+const LABEL_ROOM = 42
+
+/** Years between labelled years, wide enough that labels never collide. */
+export function yearStep(pxPerMonth: number): number {
+  return [1, 2, 5, 10, 20, 50].find((step) => step * 12 * pxPerMonth >= MIN_YEAR_GAP) ?? 100
+}
+
+/** Every other stretch between labelled years, shaded like the fare zones on a transit map. */
+export function shadedZones({ start, end }: Span, pxPerMonth: number): Span[] {
+  const stepMonths = yearStep(pxPerMonth) * 12
+  const zones: Span[] = []
+  for (let index = Math.floor(start / stepMonths); index * stepMonths < end; index++) {
+    if (index % 2 !== 0) continue
+    zones.push({
+      start: Math.max(start, index * stepMonths),
+      end: Math.min(end, (index + 1) * stepMonths),
+    })
+  }
+  return zones
+}
+
+export function axisTicks({ start, end }: Span, pxPerMonth: number): Tick[] {
+  const step = yearStep(pxPerMonth)
+  const monthStep = [1, 3, 6].find((months) => months * pxPerMonth >= MIN_MONTH_GAP)
+  const ticks: Tick[] = []
+  for (let month = start; month < end; month++) {
+    if (month % 12 === 0) {
+      const year = yearOf(month)
+      const fits = (end - month) * pxPerMonth >= LABEL_ROOM
+      if (year % step === 0 && fits) ticks.push({ month, label: String(year), kind: 'year' })
+    } else if (monthStep && (month % 12) % monthStep === 0) {
+      ticks.push({ month, label: monthName(month), kind: 'month' })
+    }
+  }
+  return ticks
+}

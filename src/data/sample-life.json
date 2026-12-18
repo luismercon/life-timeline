@@ -1,0 +1,191 @@
+{
+  "person": { "name": "Kari Nordmann" },
+  "tracks": [
+    {
+      "name": "Living",
+      "color": "#0B5FD9",
+      "periods": [
+        {
+          "title": "Oslo",
+          "start": "1990-05",
+          "end": "1998-07",
+          "location": "Oslo, Norway",
+          "description": "Third floor flat with a view of the tram stop."
+        },
+        {
+          "title": "Trondheim",
+          "start": "1998-08",
+          "end": "2009-06",
+          "location": "Trondheim, Norway",
+          "description": "A yellow house in Heimdal, ten minutes from the forest."
+        },
+        {
+          "title": "Bergen",
+          "start": "2009-08",
+          "end": "2014-06",
+          "location": "Bergen, Norway",
+          "description": "Shared flat with three other students. It rained."
+        },
+        {
+          "title": "Berlin",
+          "start": "2014-07",
+          "end": "2018-01",
+          "location": "Berlin, Germany",
+          "description": "Two rooms in Neukölln above a bakery."
+        },
+        {
+          "title": "Trondheim again",
+          "start": "2018-01",
+          "location": "Trondheim, Norway",
+          "description": "Back north, this time close to the river."
+        }
+      ]
+    },
+    {
+      "name": "Education",
+      "color": "#E0312E",
+      "periods": [
+        {
+          "title": "Kindergarten",
+          "start": "1993-08",
+          "end": "1996-06",
+          "location": "Oslo, Norway"
+        },
+        {
+          "title": "First school",
+          "start": "1996-08",
+          "end": "1998-06",
+          "location": "Oslo, Norway"
+        },
+        {
+          "title": "Heimdal School",
+          "start": "1998-08",
+          "end": "2006-06",
+          "location": "Trondheim, Norway",
+          "description": "Joined in third grade and stayed until the end of lower secondary."
+        },
+        {
+          "title": "Upper secondary",
+          "start": "2006-08",
+          "end": "2009-06",
+          "location": "Trondheim, Norway",
+          "description": "Maths, physics and a lot of theatre."
+        },
+        {
+          "title": "BSc Informatics",
+          "start": "2009-08",
+          "end": "2012-06",
+          "location": "Bergen, Norway"
+        },
+        {
+          "title": "MSc Informatics",
+          "start": "2012-08",
+          "end": "2014-06",
+          "location": "Bergen, Norway",
+          "description": "Thesis on drawing readable maps."
+        },
+        {
+          "title": "German course",
+          "start": "2014-07",
+          "end": "2014-07",
+          "location": "Berlin, Germany",
+          "description": "One intensive month before the first job."
+        }
+      ]
+    },
+    {
+      "name": "Work",
+      "color": "#00893E",
+      "periods": [
+        {
+          "title": "Weekend baker",
+          "start": "2007-06",
+          "end": "2009-06",
+          "location": "Trondheim, Norway"
+        },
+        {
+          "title": "Teaching assistant",
+          "start": "2010-08",
+          "end": "2014-06",
+          "location": "Bergen, Norway"
+        },
+        {
+          "title": "Summer internship",
+          "start": "2013-06",
+          "end": "2013-08",
+          "location": "Stavanger, Norway",
+          "description": "Three months alongside the teaching job."
+        },
+        {
+          "title": "Software developer",
+          "start": "2014-09",
+          "end": "2017-12",
+          "location": "Berlin, Germany"
+        },
+        {
+          "title": "Lead engineer",
+          "start": "2018-02",
+          "location": "Trondheim, Norway"
+        },
+        {
+          "title": "Map studio",
+          "start": "2021-03",
+          "end": "2024-10",
+          "location": "Trondheim, Norway",
+          "description": "A small side business printing illustrated city maps."
+        }
+      ]
+    },
+    {
+      "name": "Interests",
+      "color": "#E56A00",
+      "periods": [
+        { "title": "Football", "start": "1997-04", "end": "2004-09" },
+        {
+          "title": "Theatre group",
+          "start": "2004-09",
+          "end": "2009-05",
+          "location": "Trondheim, Norway"
+        },
+        {
+          "title": "Student choir",
+          "start": "2009-09",
+          "end": "2014-05",
+          "location": "Bergen, Norway"
+        },
+        { "title": "Climbing", "start": "2015-02" }
+      ]
+    },
+    {
+      "name": "Travel",
+      "color": "#8A34B8",
+      "periods": [
+        {
+          "title": "Interrail",
+          "start": "2009-07",
+          "end": "2009-07",
+          "description": "Eleven countries in one month, between two homes."
+        },
+        {
+          "title": "Exchange in Lisbon",
+          "start": "2011-08",
+          "end": "2012-01",
+          "location": "Lisbon, Portugal"
+        },
+        {
+          "title": "Japan",
+          "start": "2016-04",
+          "end": "2016-05",
+          "location": "Kyoto, Japan"
+        },
+        {
+          "title": "Patagonia",
+          "start": "2019-11",
+          "end": "2020-01",
+          "location": "El Chaltén, Argentina",
+          "description": "Three months of walking with a very heavy bag."
+        }
+      ]
+    }
+  ]
+}
