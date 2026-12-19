@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { place, pxPerMonthAt } from './geometry'
-import { axisTicks, layoutLife, periodsAt, shadedZones } from './layout'
+import { axisTicks, landmarksAt, layoutLife, periodsAt, shadedZones } from './layout'
 import { parseMonth } from './month'
 import type { Life } from './schema'
 
@@ -13,6 +13,7 @@ type Entry = [title: string, start: string, end?: string]
 function life(...tracks: Entry[][]): Life {
   return {
     name: 'Kari',
+    landmarks: [],
     tracks: tracks.map((entries, index) => ({
       name: `Track ${index}`,
       periods: entries.map(([title, start, end]) => ({
@@ -98,6 +99,33 @@ describe('overlaps and gaps', () => {
   it('handles a track without periods', () => {
     const layout = layoutLife(life([['A', '2001-01', '2001-06']], []), NOW)
     expect(layout.tracks[1]).toMatchObject({ lanes: 1, periods: [], gaps: [] })
+  })
+})
+
+describe('landmarks', () => {
+  const withLandmarks = (...dates: string[]) =>
+    layoutLife(
+      {
+        ...life([['Trondheim', '1998-08', '2003-06']]),
+        landmarks: dates.map((date) => ({ title: date, month: m(date) })),
+      },
+      NOW,
+    )
+
+  it('are put in order of time', () => {
+    const layout = withLandmarks('2002-05', '1999-01')
+    expect(layout.landmarks.map(({ landmark }) => landmark.title)).toEqual(['1999-01', '2002-05'])
+  })
+
+  it('widen the axis when they fall outside every period', () => {
+    expect(withLandmarks('1990-05')).toMatchObject({ start: m('1990-01'), end: m('2004-01') })
+    expect(withLandmarks('2010-12')).toMatchObject({ start: m('1998-01'), end: m('2011-01') })
+  })
+
+  it('are found by their month, also when they share it', () => {
+    const { landmarks } = withLandmarks('2001-08', '2001-08', '2001-09')
+    expect(landmarksAt(landmarks, m('2001-08'))).toHaveLength(2)
+    expect(landmarksAt(landmarks, m('2001-07'))).toEqual([])
   })
 })
 

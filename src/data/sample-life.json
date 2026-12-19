@@ -1,5 +1,39 @@
 {
   "person": { "name": "Kari Nordmann" },
+  "landmarks": [
+    {
+      "title": "Little brother born",
+      "date": "1994-03",
+      "emoji": "🍼",
+      "location": "Oslo, Norway"
+    },
+    {
+      "title": "First theatre premiere",
+      "date": "2005-05",
+      "location": "Trondheim, Norway",
+      "description": "Two lines, both remembered."
+    },
+    {
+      "title": "Married",
+      "date": "2016-06",
+      "emoji": "💍",
+      "location": "Berlin, Germany",
+      "description": "A small party on the roof, with the bakery downstairs doing the cake."
+    },
+    {
+      "title": "Daughter born",
+      "date": "2017-01",
+      "emoji": "👶",
+      "location": "Berlin, Germany",
+      "description": "Three weeks early, on a snowy morning."
+    },
+    {
+      "title": "First marathon",
+      "date": "2022-09",
+      "emoji": "🏃",
+      "location": "Trondheim, Norway"
+    }
+  ],
   "tracks": [
     {
       "name": "Living",

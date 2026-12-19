@@ -6,6 +6,7 @@ import { formatMonth, type Month } from '../model/month'
 import { useElementSize } from '../useElementSize'
 import { Badge } from './Badge'
 import { Board } from './Board'
+import { LandmarkLines, LandmarkStrip } from './Landmarks'
 import { measure } from './metrics'
 import { Track } from './Track'
 
@@ -110,6 +111,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
             ? ({
                 '--head-main': `${metrics.headMain}px`,
                 '--axis-cross': `${metrics.axisCross}px`,
+                '--strip-cross': `${metrics.stripCross}px`,
                 '--plane-main': `${metrics.planeMain}px`,
                 '--plane-cross': `${metrics.planeCross}px`,
                 '--line-at': `${metrics.lineAt}px`,
@@ -121,7 +123,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
         }
       >
         {metrics && (
-          <div className="sheet">
+          <div className="sheet" data-landmarks={layout.landmarks.length > 0 || undefined}>
             <div className="corner" />
 
             <div className="axis" aria-hidden="true">
@@ -144,6 +146,22 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                 </span>
               </div>
             </div>
+
+            {layout.landmarks.length > 0 && (
+              <div className="strip" role="group" aria-label="Landmarks">
+                <LandmarkStrip
+                  landmarks={layout.landmarks}
+                  origin={layout.start}
+                  month={month}
+                  orientation={orientation}
+                  metrics={metrics}
+                  selectedId={selectedId}
+                  onSelect={onSelect}
+                  onPointMonth={setPointed}
+                  onFocusMonth={setFocused}
+                />
+              </div>
+            )}
 
             <div className="heads">
               {layout.tracks.map((track, index) => (
@@ -190,6 +208,13 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                   breadth: metrics.planeCross,
                 })}
               />
+              <LandmarkLines
+                landmarks={layout.landmarks}
+                origin={layout.start}
+                month={month}
+                orientation={orientation}
+                metrics={metrics}
+              />
               <div className="lines">
                 {layout.tracks.map((track, index) => (
                   <Track
@@ -209,7 +234,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
           </div>
         )}
       </div>
-      <Board tracks={layout.tracks} month={month} />
+      <Board layout={layout} month={month} />
     </>
   )
 }

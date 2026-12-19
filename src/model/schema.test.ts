@@ -76,6 +76,39 @@ describe('parseLife', () => {
     ])
   })
 
+  it('reads landmarks, and does without them', () => {
+    const read = (landmarks: unknown) => {
+      const result = parseLife(JSON.stringify({ ...withPeriods(period), landmarks }))
+      if (!result.ok) throw new Error(result.errors.join('\n'))
+      return result.life.landmarks
+    }
+    const born = { title: 'Daughter born', date: '2017-01', emoji: '👨‍👩‍👧', location: 'Berlin' }
+    expect(read([born])).toEqual([
+      { title: 'Daughter born', month: parseMonth('2017-01'), emoji: '👨‍👩‍👧', location: 'Berlin' },
+    ])
+    expect(read(undefined)).toEqual([])
+    expect(read(null)).toEqual([])
+  })
+
+  it('names the landmark when something is wrong with it', () => {
+    const landmarks = [
+      { date: '2017-01' },
+      { title: 'Daughter born', date: '2017-13', emoji: 'baby' },
+      { title: 'Married' },
+      'Moved',
+    ]
+    expect(errorsFor({ ...withPeriods(period), landmarks })).toEqual([
+      'Landmark 1: title is missing',
+      'Landmark 2 (Daughter born): date must be a year and month such as "2001-08"',
+      'Landmark 2 (Daughter born): emoji must be a single emoji such as "⭐"',
+      'Landmark 3 (Married): date is missing',
+      'Landmark 4: must be an object in { }',
+    ])
+    expect(errorsFor({ ...withPeriods(period), landmarks: {} })).toEqual([
+      'File: landmarks must be a list in [ ]',
+    ])
+  })
+
   it.each([
     ['{ "person": ', /^This is not valid JSON/],
     ['[]', /^File: must be an object with "person" and "tracks"/],

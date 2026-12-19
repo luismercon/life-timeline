@@ -1,4 +1,5 @@
 import { pxPerMonthAt, type Orientation } from '../model/geometry'
+import { landmarkRows, MARKER } from '../model/landmarks'
 import type { TimelineLayout } from '../model/layout'
 import type { Size } from '../useElementSize'
 
@@ -13,6 +14,11 @@ export interface Metrics {
   headMain: number
   /** Size of the sticky strip with years, measured across tracks. */
   axisCross: number
+  /** The strip with landmarks next to the years. Its size is 0 without landmarks. */
+  stripCross: number
+  /** The part of the strip where the vertical view writes names. */
+  stripNames: number
+  landmarkRows: number[]
   /** Breadth of one lane, and where its line runs inside it. */
   lane: number
   lineAt: number
@@ -22,6 +28,13 @@ export interface Metrics {
   planeMain: number
   planeCross: number
 }
+
+/** Breadth of one row of markers, and the space around the rows. */
+export const STRIP_ROW = MARKER + 4
+export const STRIP_PAD = 4
+
+/** Roughly how long a name is in pixels. Only used to choose a row, never to place anything. */
+const nameLength = (title: string) => Math.min(240, 14 + title.length * 8)
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -39,7 +52,18 @@ export function measure(
   const axisCross = horizontal ? 38 : narrow ? 58 : 68
   const lead = 14
   const viewMain = Math.max(2 * lead + 1, (horizontal ? size.width : size.height) - headMain)
-  const viewCross = (horizontal ? size.height : size.width) - axisCross
+
+  // Rows are chosen at the widest zoom, where landmarks are closest together, and
+  // then kept, so that neither the markers nor the tracks jump while zooming.
+  const fitPxPerMonth = pxPerMonthAt(0, viewMain - 2 * lead, months)
+  const rows = landmarkRows(
+    layout.landmarks.map(({ landmark }) => (landmark.month - layout.start) * fitPxPerMonth),
+    layout.landmarks.map(({ landmark }) => (horizontal ? nameLength(landmark.title) : 0)),
+  )
+  const stripNames = horizontal || narrow ? 0 : 156
+  const stripCross =
+    rows.length === 0 ? 0 : stripNames + (Math.max(...rows) + 1) * STRIP_ROW + STRIP_PAD
+  const viewCross = (horizontal ? size.height : size.width) - axisCross - stripCross
 
   // Lanes share the free space, within limits that keep labels readable.
   const bandPad = horizontal || narrow ? 4 : 6
@@ -61,6 +85,9 @@ export function measure(
     lead,
     headMain,
     axisCross,
+    stripCross,
+    stripNames,
+    landmarkRows: rows,
     lane,
     lineAt: horizontal ? lane - Math.max(24, lane * 0.32) : narrow ? 18 : 24,
     line: narrow ? 14 : 18,

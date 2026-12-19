@@ -16,8 +16,18 @@ export interface Track {
   periods: Period[]
 }
 
+/** A moment rather than a period: it has a month, but no length. */
+export interface Landmark {
+  title: string
+  month: Month
+  emoji?: string
+  location?: string
+  description?: string
+}
+
 export interface Life {
   name: string
+  landmarks: Landmark[]
   tracks: Track[]
 }
 
@@ -43,17 +53,23 @@ const COLOR_ERROR = 'color must be a hex colour such as "#0072CE"'
 const monthError = (field: string) => `${field} must be a year and month such as "2001-08"`
 const isMonth = (text: string) => parseMonth(text) !== null
 
+const requiredMonth = (field: string) =>
+  z
+    .string({
+      error: (issue) => (issue.input === undefined ? `${field} is missing` : monthError(field)),
+    })
+    .trim()
+    .refine(isMonth, monthError(field))
+
+const EMOJI_ERROR = 'emoji must be a single emoji such as "⭐"'
+/** Counts what a reader sees, since one family or flag emoji is several code points. */
+const isOneSymbol = (text: string) => [...new Intl.Segmenter().segment(text)].length <= 1
+
 const periodSchema = z
   .object(
     {
       title: requiredText('title'),
-      start: z
-        .string({
-          error: (issue) =>
-            issue.input === undefined ? 'start is missing' : monthError('start'),
-        })
-        .trim()
-        .refine(isMonth, monthError('start')),
+      start: requiredMonth('start'),
       end: z.string({ error: monthError('end') }).trim().refine(isMonth, monthError('end')).nullish(),
       location: optionalText('location'),
       description: optionalText('description'),
@@ -85,6 +101,17 @@ const trackSchema = z.object(
   { error: OBJECT_ERROR },
 )
 
+const landmarkSchema = z.object(
+  {
+    title: requiredText('title'),
+    date: requiredMonth('date'),
+    emoji: z.string({ error: EMOJI_ERROR }).trim().refine(isOneSymbol, EMOJI_ERROR).nullish(),
+    location: optionalText('location'),
+    description: optionalText('description'),
+  },
+  { error: OBJECT_ERROR },
+)
+
 const lifeSchema = z.object(
   {
     person: z.object(
@@ -94,6 +121,7 @@ const lifeSchema = z.object(
           issue.input === undefined ? 'person is missing' : `person ${OBJECT_ERROR}`,
       },
     ),
+    landmarks: z.array(landmarkSchema, { error: listError('landmarks') }).nullish(),
     tracks: z.array(trackSchema, { error: listError('tracks') }),
   },
   { error: 'must be an object with "person" and "tracks"' },
@@ -113,6 +141,10 @@ function textAt(data: unknown, path: PropertyKey[]): string {
 /** Turns a path such as tracks[1].periods[2] into "Education, period 3 (Heimdal School)". */
 function describePath(data: unknown, path: PropertyKey[]): string {
   if (path[0] === 'person' && path.length > 1) return 'Person'
+  if (path[0] === 'landmarks' && typeof path[1] === 'number') {
+    const title = textAt(data, ['landmarks', path[1], 'title'])
+    return `Landmark ${path[1] + 1}${title && ` (${title})`}`
+  }
   if (path[0] !== 'tracks' || typeof path[1] !== 'number') return 'File'
 
   const track = textAt(data, ['tracks', path[1], 'name']) || `Track ${path[1] + 1}`
@@ -141,7 +173,7 @@ export function parseLife(json: string): ParseResult {
     }
   }
 
-  const { person, tracks } = result.data
+  const { person, landmarks, tracks } = result.data
   if (tracks.every((track) => track.periods.length === 0)) {
     return { ok: false, errors: ['File: there are no periods to draw. Add at least one.'] }
   }
@@ -150,6 +182,13 @@ export function parseLife(json: string): ParseResult {
     ok: true,
     life: {
       name: person.name,
+      landmarks: (landmarks ?? []).map((landmark) => ({
+        title: landmark.title,
+        month: parseMonth(landmark.date)!,
+        emoji: landmark.emoji || undefined,
+        location: landmark.location || undefined,
+        description: landmark.description || undefined,
+      })),
       tracks: tracks.map((track) => ({
         name: track.name,
         color: track.color ?? undefined,

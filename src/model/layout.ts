@@ -1,6 +1,6 @@
 import { LINE_COLORS } from './color'
 import { monthName, yearOf, type Month } from './month'
-import type { Life, Period, Track } from './schema'
+import type { Landmark, Life, Period, Track } from './schema'
 
 export interface Span {
   start: Month
@@ -29,7 +29,14 @@ export interface PlacedTrack {
   gaps: Span[]
 }
 
+export interface PlacedLandmark {
+  id: string
+  landmark: Landmark
+}
+
 export interface TimelineLayout extends Span {
+  /** In order of time. */
+  landmarks: PlacedLandmark[]
   tracks: PlacedTrack[]
 }
 
@@ -114,18 +121,28 @@ export function layoutLife(life: Life, now: Month): TimelineLayout {
     }
   })
 
-  const all = tracks.flatMap((track) => track.periods)
-  const first = Math.min(...all.map((period) => period.start))
-  const last = Math.max(...all.map((period) => period.end))
+  const landmarks = life.landmarks
+    .map((landmark, index) => ({ id: `landmark-${index}`, landmark }))
+    .sort((a, b) => a.landmark.month - b.landmark.month)
+
+  const periods = tracks.flatMap((track) => track.periods)
+  const months = landmarks.map(({ landmark }) => landmark.month)
+  const first = Math.min(...periods.map((period) => period.start), ...months)
+  const last = Math.max(...periods.map((period) => period.end), ...months.map((at) => at + 1))
   return {
     start: yearOf(first) * 12,
     end: Math.ceil(last / 12) * 12,
+    landmarks,
     tracks,
   }
 }
 
 export function periodsAt(track: PlacedTrack, month: Month): PlacedPeriod[] {
   return track.periods.filter((period) => period.start <= month && month < period.end)
+}
+
+export function landmarksAt(landmarks: PlacedLandmark[], month: Month): PlacedLandmark[] {
+  return landmarks.filter(({ landmark }) => landmark.month === month)
 }
 
 const MIN_YEAR_GAP = 46

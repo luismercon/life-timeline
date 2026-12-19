@@ -153,13 +153,13 @@ export const Track = memo(function Track({
         // Only show what fits inside the period's true length.
         const showTitle = length >= (horizontal ? 46 : 20)
         const showDates = horizontal
-          ? length >= 150 && lane >= 100
+          ? length >= 150 && lane >= 94
           : lane >= 140 && length >= (lane >= 200 ? 56 : 72)
         const titleLines = horizontal || length >= 40 ? 2 : 1
         return (
           <button
             key={placed.id}
-            id={`period-${placed.id}`}
+            id={`item-${placed.id}`}
             type="button"
             className="period"
             data-short={length < 24 || undefined}

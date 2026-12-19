@@ -243,23 +243,28 @@ main {
 }
 
 .horizontal {
-  scroll-padding: var(--axis-cross) 24px 0 calc(var(--head-main) + 24px);
+  scroll-padding: calc(var(--axis-cross) + var(--strip-cross)) 24px 0 calc(var(--head-main) + 24px);
 }
 
 .horizontal .sheet {
-  grid-template: var(--axis-cross) var(--plane-cross) / var(--head-main) calc(var(--plane-main) + 2 * var(--lead));
+  grid-template:
+    var(--axis-cross) var(--strip-cross) var(--plane-cross)
+    / var(--head-main) calc(var(--plane-main) + 2 * var(--lead));
 }
 
 .vertical {
-  scroll-padding: calc(var(--head-main) + 24px) 0 24px var(--axis-cross);
+  scroll-padding: calc(var(--head-main) + 24px) 0 24px calc(var(--axis-cross) + var(--strip-cross));
 }
 
 .vertical .sheet {
-  grid-template: var(--head-main) calc(var(--plane-main) + 2 * var(--lead)) / var(--axis-cross) var(--plane-cross);
+  grid-template:
+    var(--head-main) calc(var(--plane-main) + 2 * var(--lead))
+    / var(--axis-cross) var(--strip-cross) var(--plane-cross);
 }
 
 .corner,
 .axis,
+.strip,
 .heads {
   position: sticky;
   z-index: 5;
@@ -270,28 +275,28 @@ main {
   z-index: 6;
   top: 0;
   left: 0;
-  grid-area: 1 / 1;
 }
 
 .plane {
   position: relative;
-  grid-area: 2 / 2;
 }
 
-.axis {
+.axis,
+.strip {
   overflow: clip;
 }
 
 /* Room for a station that sits right at the start or end of the axis. */
-.horizontal :is(.plane, .ticks) {
+.horizontal :is(.plane, .ticks, .marks) {
   margin-inline: var(--lead);
 }
 
-.vertical :is(.plane, .ticks) {
+.vertical :is(.plane, .ticks, .marks) {
   margin-block: var(--lead);
 }
 
-.ticks {
+.ticks,
+.marks {
   position: relative;
 }
 
@@ -303,14 +308,32 @@ main {
   height: var(--plane-main);
 }
 
+/* Years first, then landmarks, then the tracks. */
+.horizontal .corner {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
 .horizontal .axis {
   top: 0;
   grid-area: 1 / 2;
 }
 
+.horizontal .strip {
+  top: var(--axis-cross);
+  grid-area: 2 / 2;
+}
+
 .horizontal .heads {
   left: 0;
-  grid-area: 2 / 1;
+  grid-area: 3 / 1;
+}
+
+.horizontal .plane {
+  grid-area: 3 / 2;
+}
+
+.vertical .corner {
+  grid-area: 1 / 1 / 2 / 3;
 }
 
 .vertical .axis {
@@ -318,9 +341,18 @@ main {
   grid-area: 2 / 1;
 }
 
+.vertical .strip {
+  left: var(--axis-cross);
+  grid-area: 2 / 2;
+}
+
 .vertical .heads {
   top: 0;
-  grid-area: 1 / 2;
+  grid-area: 1 / 3;
+}
+
+.vertical .plane {
+  grid-area: 2 / 3;
 }
 
 .tick {
@@ -440,6 +472,76 @@ main {
 
 .guide {
   background: rgb(21 24 29 / 16%);
+}
+
+/* Landmarks: one marker in the strip, one line across every track. */
+.landmark-line {
+  position: absolute;
+  background: var(--ink);
+}
+
+.landmark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.vertical .landmark {
+  flex-direction: row-reverse;
+}
+
+.landmark-name {
+  overflow: hidden;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.horizontal .landmark-name {
+  padding-right: 8px;
+}
+
+.landmark:hover .landmark-name,
+.landmark[aria-expanded='true'] .landmark-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--land);
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 1.0625rem;
+  font-variant-emoji: emoji;
+  line-height: 1;
+}
+
+.marker svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--ink);
+}
+
+/* Lines pass behind the period names. A light outline keeps the names readable,
+   and stops them from looking crossed out in the vertical view. */
+.sheet[data-landmarks] .label {
+  -webkit-text-stroke: 5px var(--land);
+  paint-order: stroke fill;
 }
 
 .segment,
@@ -628,14 +730,52 @@ main {
   color: var(--land);
 }
 
-.board-month {
+.board-when {
   flex: none;
+}
+
+.board-month {
   min-width: 5.2em;
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* The space under the month is always there, so the sign never changes height.
+   Without a landmark the month sits in the middle of it. */
+.board-landmarks {
+  display: flex;
+  gap: 4px 12px;
+  width: 200px;
+  height: 28px;
+  margin-top: 2px;
+}
+
+.board-when[data-landmarks='0'] .board-month:not(:last-child) {
+  translate: 0 15px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-month {
+    transition: translate 0.15s ease-out;
+  }
+}
+
+.board-landmarks li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.board-landmarks li span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .board-tracks {
@@ -685,7 +825,7 @@ main {
   font-weight: 500;
 }
 
-/* Period detail ----------------------------------------------------------- */
+/* Detail panel ----------------------------------------------------------- */
 
 .detail {
   position: absolute;
@@ -706,7 +846,7 @@ main {
   outline: none;
 }
 
-.detail-track {
+.detail-kind {
   display: flex;
   align-items: center;
   gap: 10px;

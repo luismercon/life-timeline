@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { LandmarkDetail, PeriodDetail } from './components/Detail'
 import { FileDrop } from './components/FileDrop'
-import { PeriodDetail } from './components/PeriodDetail'
 import { Timeline } from './components/Timeline'
 import { Toolbar } from './components/Toolbar'
 import sampleJson from './data/sample-life.json?raw'
@@ -53,6 +53,7 @@ export default function App() {
     track.periods.some((placed) => placed.id === selectedId),
   )
   const selected = selectedTrack?.periods.find((placed) => placed.id === selectedId)
+  const selectedLandmark = layout.landmarks.find((placed) => placed.id === selectedId)
 
   useEffect(() => {
     document.title = `${source.life.name}: life timeline`
@@ -95,7 +96,7 @@ export default function App() {
   )
 
   const closeDetail = useCallback(() => {
-    document.getElementById(`period-${selectedId}`)?.focus({ preventScroll: true })
+    document.getElementById(`item-${selectedId}`)?.focus({ preventScroll: true })
     setSelectedId(null)
   }, [selectedId])
 
@@ -154,6 +155,7 @@ export default function App() {
         {selectedTrack && selected && (
           <PeriodDetail track={selectedTrack} placed={selected} onClose={closeDetail} />
         )}
+        {selectedLandmark && <LandmarkDetail placed={selectedLandmark} onClose={closeDetail} />}
       </main>
 
       <FileDrop onFile={openFile} />
