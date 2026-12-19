@@ -4,14 +4,29 @@ Draws a person's life as a transit map. Each track (where you lived, where you s
 
 ## Run it
 
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
 ```
 npm install
 npm run dev
 ```
 
-It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the page, to see your own. **Download sample** gives you a file to start from.
+Then open the address it prints.
 
-Your file stays in your browser, which remembers it until you choose **Back to sample**. If you keep it in `src/data/`, git ignores it.
+## Use it
+
+It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the page, to see your own. **Download sample** gives you a file to start from. On a phone it is in the **…** menu.
+
+- **Direction:** time runs from left to right on computers and tablets, and from top to bottom on phones. You can switch at any time.
+- **Zoom:** it starts with the whole life on screen. Zoom in to see single months.
+- **Any month:** point at it, and the sign at the bottom shows what was going on in every track.
+- **Details:** click a period or a landmark to see its dates, location and description.
+
+## Your data
+
+There is no server behind the app. Your file stays in your browser, which remembers it until you choose **Back to sample**.
+
+If you keep your file in this project, put it in `src/data/`. Git ignores everything there except the sample, so you will not publish your life by accident.
 
 ## JSON format
 
@@ -70,6 +85,18 @@ How dates are drawn:
 - Periods that overlap within a track are drawn side by side.
 - Months with nothing between two periods are drawn as a dotted line.
 - A landmark's line runs through the middle of its month.
-- When landmarks are too close together for all their names, some names are shortened or hidden until you zoom in. The vertical view on a phone shows only the markers.
+- When landmarks are too close together for all their names, some names are shortened or hidden until you zoom in. On a phone held upright, the vertical view shows only the markers.
 
 If a file has mistakes, the app lists all of them and keeps showing the timeline you had.
+
+## Development
+
+Built with Vite, React and TypeScript.
+
+```
+npm test         # unit tests
+npm run lint     # code checks
+npm run build    # type check, then a production build in dist/
+```
+
+The build is a static site with no server code. `CLAUDE.md` explains how the code is organised.
