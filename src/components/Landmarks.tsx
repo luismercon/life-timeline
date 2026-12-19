@@ -2,8 +2,10 @@ import { place, type Orientation } from '../model/geometry'
 import { MARKER, namesBesideMarkers, roomAfterMarker } from '../model/landmarks'
 import type { PlacedLandmark } from '../model/layout'
 import { formatMonth, type Month } from '../model/month'
+import { isReadable } from '../model/names'
 import { Marker } from './Marker'
 import { STRIP_PAD, STRIP_ROW, type Metrics } from './metrics'
+import type { TextWidth } from './useTextWidth'
 
 interface Props {
   landmarks: PlacedLandmark[]
@@ -16,6 +18,7 @@ interface Props {
 }
 
 interface StripProps extends Props {
+  textWidth: TextWidth
   selectedId: string | null
   onSelect: (id: string) => void
   onPointMonth: (month: Month | null) => void
@@ -24,8 +27,9 @@ interface StripProps extends Props {
 }
 
 const LINE = 2
-/** Less room than this shows no readable part of a name. */
-const MIN_NAME = 44
+/** Font size of the names, and the space around them. The same as .landmark in index.css. */
+const NAME_SIZE = 14
+const NAME_SPACE = 13
 /** Keeps names in the vertical view clear of the years. */
 const NAME_MARGIN = 6
 
@@ -61,6 +65,7 @@ export function LandmarkStrip({
   month,
   orientation,
   metrics,
+  textWidth,
   selectedId,
   onSelect,
   onPointMonth,
@@ -101,7 +106,10 @@ export function LandmarkStrip({
           : besideMarker[index]
             ? markerCross(index) - NAME_MARGIN
             : 0
-        const room = free >= MIN_NAME ? free : 0
+        const readable = isReadable(landmark.title, free - NAME_SPACE, 1, (text) =>
+          textWidth(text, NAME_SIZE),
+        )
+        const room = readable ? free : 0
         const { left, top, width, height } = place(orientation, buttonBox(index, room))
         return (
           <button

@@ -2,7 +2,9 @@ import { memo, type CSSProperties } from 'react'
 import { place, type Orientation } from '../model/geometry'
 import type { PlacedPeriod, PlacedTrack, Span } from '../model/layout'
 import { formatDuration, formatRange, type Month } from '../model/month'
+import { isReadable } from '../model/names'
 import type { Metrics } from './metrics'
+import type { TextWidth } from './useTextWidth'
 
 interface Props {
   track: PlacedTrack
@@ -12,6 +14,7 @@ interface Props {
   origin: Month
   orientation: Orientation
   metrics: Metrics
+  textWidth: TextWidth
   selectedId: string | null
   onSelect: (id: string) => void
   onFocusMonth: (month: Month | null) => void
@@ -20,18 +23,16 @@ interface Props {
 const STATION = 22
 const ARROW = 20
 
-/** Stations shrink on short periods so that they never pretend to be longer. */
-/** Space between a name and the line it belongs to. */
+// Space around a name. The padding of .period in index.css matches these.
+/** Horizontal view: between a name and the line below it, and before its first letter. */
 const LABEL_GAP = 15
 const LABEL_INDENT = 13
+/** Vertical view: above a name. */
+const LABEL_TOP = 2
+const LINE_HEIGHT = 1.1
 const DATES_HEIGHT = 15
 
-/** Width a title needs before it says something: its longest word, or six letters of it. */
-function readableWidth(title: string, labelSize: number): number {
-  const longestWord = Math.max(...title.split(/\s+/).map((word) => word.length))
-  return Math.min(6, longestWord) * labelSize * 0.55
-}
-
+/** Stations shrink on short periods so that they never pretend to be longer. */
 const stationSize = (length: number) => Math.min(STATION, Math.max(9, length * 0.9))
 
 export const Track = memo(function Track({
@@ -40,6 +41,7 @@ export const Track = memo(function Track({
   origin,
   orientation,
   metrics,
+  textWidth,
   selectedId,
   onSelect,
   onFocusMonth,
@@ -162,15 +164,17 @@ export const Track = memo(function Track({
       {track.periods.map((placed) => {
         const length = lengthOf(placed)
         // Only show what fits inside the period's true length.
+        const lineHeight = labelSize * LINE_HEIGHT
+        const heightForLabel = horizontal ? lineAt - LABEL_GAP : length - LABEL_TOP
+        const titleLines = heightForLabel >= 2 * lineHeight ? 2 : 1
         const showTitle = horizontal
-          ? length - LABEL_INDENT >= readableWidth(placed.period.title, labelSize)
-          : length >= 20
-        const twoLines = 2 * labelSize * 1.1
-        const heightForLabel = horizontal ? lineAt - LABEL_GAP : length - 6
+          ? isReadable(placed.period.title, length - LABEL_INDENT, titleLines, (text) =>
+              textWidth(text, labelSize),
+            )
+          : heightForLabel >= lineHeight
         const showDates = horizontal
-          ? length >= 150 && heightForLabel >= twoLines + DATES_HEIGHT
+          ? length >= 150 && heightForLabel >= 2 * lineHeight + DATES_HEIGHT
           : lane >= 140 && length >= (lane >= 200 ? 56 : 72)
-        const titleLines = heightForLabel >= twoLines ? 2 : 1
         return (
           <button
             key={placed.id}

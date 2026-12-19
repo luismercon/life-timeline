@@ -9,6 +9,7 @@ import { Board } from './Board'
 import { LandmarkLines, LandmarkStrip } from './Landmarks'
 import { measure } from './metrics'
 import { Track } from './Track'
+import { useTextWidth } from './useTextWidth'
 
 interface Props {
   layout: TimelineLayout
@@ -31,6 +32,15 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
     () => size && measure(orientation, size, layout, zoom),
     [orientation, size, layout, zoom],
   )
+  const letters = useMemo(
+    () =>
+      [
+        ...layout.landmarks.map(({ landmark }) => landmark.title),
+        ...layout.tracks.flatMap((track) => track.periods.map(({ period }) => period.title)),
+      ].join(' '),
+    [layout],
+  )
+  const textWidth = useTextWidth(letters)
 
   // The month in the middle of the view, with its fraction. Zooming and switching
   // orientation scroll back to it; only the user's own scrolling changes it.
@@ -201,6 +211,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                   month={month}
                   orientation={orientation}
                   metrics={metrics}
+                  textWidth={textWidth}
                   selectedId={selectedId}
                   onSelect={onSelect}
                   onPointMonth={point}
@@ -266,6 +277,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                     origin={layout.start}
                     orientation={orientation}
                     metrics={metrics}
+                    textWidth={textWidth}
                     selectedId={selectedId}
                     onSelect={onSelect}
                     onFocusMonth={setFocused}
