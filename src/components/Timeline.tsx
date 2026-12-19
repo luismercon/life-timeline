@@ -38,6 +38,8 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
   const settledScroll = useRef(0)
   const [centre, setCentre] = useState<Month>(layout.start)
   const [pointed, setPointed] = useState<Month | null>(null)
+  // A finger does not hover, so a tapped month stays until the next tap or scroll.
+  const tapped = useRef(false)
   const [focused, setFocused] = useState<Month | null>(null)
 
   const pxPerMonth = metrics?.pxPerMonth ?? 0
@@ -59,12 +61,26 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
     if (element) element[horizontal ? 'scrollTop' : 'scrollLeft'] = 0
   }, [horizontal])
 
+  const point = (month: Month | null) => {
+    tapped.current = false
+    setPointed(month)
+  }
+
+  /** Also makes the month the one to zoom in on. */
+  const tap = (month: Month) => {
+    const inside = Math.min(layout.end - 1, Math.max(layout.start, month))
+    tapped.current = true
+    anchor.current = inside + 0.5
+    setPointed(inside)
+  }
+
   const handleScroll = () => {
     const scroll = scroller.current![scrollSide]
     if (Math.abs(scroll - settledScroll.current) < 1.5) return
     settledScroll.current = scroll
     anchor.current = layout.start + (scroll + halfView) / pxPerMonth
     setCentre(Math.floor(anchor.current))
+    if (tapped.current) point(null)
   }
 
   // A plain mouse wheel only scrolls up and down, so let it travel through time
@@ -82,11 +98,40 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
     return () => element.removeEventListener('wheel', handleWheel)
   }, [horizontal])
 
-  const handlePointerMove = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return
+  const monthAt = (event: PointerEvent): Month => {
     const bounds = plane.current!.getBoundingClientRect()
     const offset = horizontal ? event.clientX - bounds.left : event.clientY - bounds.top
-    setPointed(layout.start + Math.floor(offset / pxPerMonth))
+    return layout.start + Math.floor(offset / pxPerMonth)
+  }
+
+  const isTouch = (event: PointerEvent) => event.pointerType === 'touch'
+
+  const hoverHandlers = {
+    onPointerMove: (event: PointerEvent) => {
+      if (!isTouch(event)) point(monthAt(event))
+    },
+    onPointerLeave: (event: PointerEvent) => {
+      if (!isTouch(event)) point(null)
+    },
+  }
+
+  // On the tracks a moving finger scrolls, so only a tap points at a month. The
+  // strip with years does not scroll under a finger, which can slide through time.
+  const planeHandlers = {
+    ...hoverHandlers,
+    onPointerUp: (event: PointerEvent) => {
+      if (isTouch(event)) tap(monthAt(event))
+    },
+  }
+  const axisHandlers = {
+    ...hoverHandlers,
+    onPointerDown: (event: PointerEvent) => {
+      if (isTouch(event)) tap(monthAt(event))
+    },
+    onPointerMove: (event: PointerEvent) => {
+      if (isTouch(event)) tap(monthAt(event))
+      else point(monthAt(event))
+    },
   }
 
   const month = Math.min(layout.end - 1, Math.max(layout.start, pointed ?? focused ?? centre))
@@ -101,7 +146,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
     <>
       <div
         ref={scroller}
-        className={`scroller ${orientation}`}
+        className={`scroller ${orientation}${metrics?.compact ? ' compact' : ''}`}
         role="region"
         aria-label="Timeline"
         tabIndex={0}
@@ -116,6 +161,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                 '--plane-cross': `${metrics.planeCross}px`,
                 '--line-at': `${metrics.lineAt}px`,
                 '--lane': `${metrics.lane}px`,
+                '--label-size': `${metrics.labelSize}px`,
                 '--lead': `${metrics.lead}px`,
                 '--band-pad': `${metrics.bandPad}px`,
               } as CSSProperties)
@@ -126,7 +172,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
           <div className="sheet" data-landmarks={layout.landmarks.length > 0 || undefined}>
             <div className="corner" />
 
-            <div className="axis" aria-hidden="true">
+            <div className="axis" aria-hidden="true" {...axisHandlers}>
               <div className="ticks">
                 {axisTicks(layout, pxPerMonth).map((tick) => (
                   <span
@@ -157,7 +203,8 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                   metrics={metrics}
                   selectedId={selectedId}
                   onSelect={onSelect}
-                  onPointMonth={setPointed}
+                  onPointMonth={point}
+                  onTapMonth={tap}
                   onFocusMonth={setFocused}
                 />
               </div>
@@ -181,12 +228,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
               ))}
             </div>
 
-            <div
-              ref={plane}
-              className="plane"
-              onPointerMove={handlePointerMove}
-              onPointerLeave={() => setPointed(null)}
-            >
+            <div ref={plane} className="plane" {...planeHandlers}>
               {shadedZones(layout, pxPerMonth).map((zone) => (
                 <div
                   key={zone.start}

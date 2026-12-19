@@ -21,6 +21,17 @@ const STATION = 22
 const ARROW = 20
 
 /** Stations shrink on short periods so that they never pretend to be longer. */
+/** Space between a name and the line it belongs to. */
+const LABEL_GAP = 15
+const LABEL_INDENT = 13
+const DATES_HEIGHT = 15
+
+/** Width a title needs before it says something: its longest word, or six letters of it. */
+function readableWidth(title: string, labelSize: number): number {
+  const longestWord = Math.max(...title.split(/\s+/).map((word) => word.length))
+  return Math.min(6, longestWord) * labelSize * 0.55
+}
+
 const stationSize = (length: number) => Math.min(STATION, Math.max(9, length * 0.9))
 
 export const Track = memo(function Track({
@@ -33,7 +44,7 @@ export const Track = memo(function Track({
   onSelect,
   onFocusMonth,
 }: Props) {
-  const { pxPerMonth, lane, lineAt, line, bandPad } = metrics
+  const { pxPerMonth, lane, lineAt, line, bandPad, labelSize } = metrics
   const horizontal = orientation === 'horizontal'
   const arrowBreadth = line * 2
   const terminusBreadth = line + 14
@@ -151,11 +162,15 @@ export const Track = memo(function Track({
       {track.periods.map((placed) => {
         const length = lengthOf(placed)
         // Only show what fits inside the period's true length.
-        const showTitle = length >= (horizontal ? 46 : 20)
+        const showTitle = horizontal
+          ? length - LABEL_INDENT >= readableWidth(placed.period.title, labelSize)
+          : length >= 20
+        const twoLines = 2 * labelSize * 1.1
+        const heightForLabel = horizontal ? lineAt - LABEL_GAP : length - 6
         const showDates = horizontal
-          ? length >= 150 && lane >= 94
+          ? length >= 150 && heightForLabel >= twoLines + DATES_HEIGHT
           : lane >= 140 && length >= (lane >= 200 ? 56 : 72)
-        const titleLines = horizontal || length >= 40 ? 2 : 1
+        const titleLines = heightForLabel >= twoLines ? 2 : 1
         return (
           <button
             key={placed.id}
@@ -176,7 +191,7 @@ export const Track = memo(function Track({
             onBlur={() => onFocusMonth(null)}
           >
             {showTitle && (
-              <span className="label" style={{ '--title-lines': titleLines } as CSSProperties}>
+              <span className="label" data-lines={titleLines}>
                 <span className="label-title">{placed.period.title}</span>
                 {showDates && (
                   <span className="label-dates">

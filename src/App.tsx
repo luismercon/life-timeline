@@ -7,7 +7,8 @@ import sampleJson from './data/sample-life.json?raw'
 import { layoutLife } from './model/layout'
 import { currentMonth } from './model/month'
 import { parseLife, type Life } from './model/schema'
-import { clearFile, loadFile, loadView, saveFile, saveView, type View } from './storage'
+import { clearFile, loadFile, saveFile } from './storage'
+import { startView } from './view'
 
 interface Source {
   life: Life
@@ -43,7 +44,7 @@ function downloadSample() {
 export default function App() {
   const [source, setSource] = useState(initialSource)
   const [openCount, setOpenCount] = useState(0)
-  const [view, setView] = useState(loadView)
+  const [view, setView] = useState(startView)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
   const [now] = useState(() => currentMonth())
@@ -62,6 +63,7 @@ export default function App() {
   const show = useCallback((next: Source, nextMessage: Message | null) => {
     setSource(next)
     setOpenCount((count) => count + 1)
+    setView((view) => ({ ...view, zoom: 0 }))
     setSelectedId(null)
     setMessage(nextMessage)
   }, [])
@@ -100,18 +102,13 @@ export default function App() {
     setSelectedId(null)
   }, [selectedId])
 
-  const changeView = (next: View) => {
-    setView(next)
-    saveView(next)
-  }
-
   return (
     <div className="app">
       <header>
         <h1>{source.life.name}</h1>
         <Toolbar
           view={view}
-          onViewChange={changeView}
+          onViewChange={setView}
           onOpen={openFile}
           onDownloadSample={downloadSample}
           onBackToSample={

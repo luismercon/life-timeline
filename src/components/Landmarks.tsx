@@ -19,6 +19,7 @@ interface StripProps extends Props {
   selectedId: string | null
   onSelect: (id: string) => void
   onPointMonth: (month: Month | null) => void
+  onTapMonth: (month: Month) => void
   onFocusMonth: (month: Month | null) => void
 }
 
@@ -63,6 +64,7 @@ export function LandmarkStrip({
   selectedId,
   onSelect,
   onPointMonth,
+  onTapMonth,
   onFocusMonth,
 }: StripProps) {
   const horizontal = orientation === 'horizontal'
@@ -115,7 +117,12 @@ export function LandmarkStrip({
             onPointerEnter={(event) => {
               if (event.pointerType !== 'touch') onPointMonth(landmark.month)
             }}
-            onPointerLeave={() => onPointMonth(null)}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== 'touch') onPointMonth(null)
+            }}
+            onPointerUp={(event) => {
+              if (event.pointerType === 'touch') onTapMonth(landmark.month)
+            }}
             onFocus={() => onFocusMonth(landmark.month)}
             onBlur={() => onFocusMonth(null)}
           >

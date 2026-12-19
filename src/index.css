@@ -5,6 +5,7 @@
   --zone: #edf1f3;
   --rule: #d3dade;
   --focus: #0b5fd9;
+  --control: 36px;
 
   font: 16px/1.35 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
@@ -82,7 +83,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.toolbar {
+.toolbar,
+.controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -92,7 +94,7 @@ h1 {
 .toolbar button,
 .message button,
 .detail-close {
-  height: 36px;
+  height: var(--control);
   padding: 0 12px;
   border: 1.5px solid var(--ink);
   border-radius: 6px;
@@ -139,7 +141,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 33px;
+  height: calc(var(--control) - 3px);
   padding: 0 12px;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -185,8 +187,23 @@ h1 {
 
 .zoom input {
   width: 140px;
-  height: 36px;
+  height: var(--control);
   accent-color: var(--ink);
+}
+
+.toolbar .more {
+  display: none;
+}
+
+.more svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.more-items {
+  display: contents;
 }
 
 /* Messages ---------------------------------------------------------------- */
@@ -284,6 +301,11 @@ main {
 .axis,
 .strip {
   overflow: clip;
+}
+
+/* A finger slides through time here instead of scrolling. */
+.axis {
+  touch-action: none;
 }
 
 /* Room for a station that sits right at the start or end of the axis. */
@@ -664,12 +686,17 @@ main {
 .label-title {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: var(--label-size);
   font-weight: 700;
   line-height: 1.1;
   text-overflow: ellipsis;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--title-lines, 2);
+  -webkit-line-clamp: 2;
+}
+
+.label[data-lines='1'] .label-title {
+  display: block;
+  white-space: nowrap;
 }
 
 .label-dates {
@@ -907,44 +934,119 @@ main {
   text-align: center;
 }
 
-/* Phones ------------------------------------------------------------------ */
+/* Smaller screens --------------------------------------------------------- */
 
-@media (max-width: 700px) {
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  :root {
+    --control: 40px;
+  }
+}
+
+.compact.vertical .head {
+  gap: 6px;
+  padding-right: 2px;
+  padding-left: calc(var(--band-pad) + var(--line-at) - 14px);
+  font-size: 0.8125rem;
+}
+
+.compact.vertical .badge {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
+.compact.vertical .flag {
+  width: 58px;
+  font-size: 0.75rem;
+}
+
+.compact.vertical .period {
+  padding-right: 0;
+  padding-left: calc(var(--line-at) + 14px);
+}
+
+.compact.horizontal .head {
+  padding-left: 12px;
+}
+
+.compact.horizontal .head-name {
+  display: none;
+}
+
+/* Tablets and small windows: the name and files on one row, the view below. */
+@media (max-width: 1150px) {
   header {
-    gap: 8px;
-    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    padding-block: 12px;
   }
 
   .toolbar {
+    display: contents;
+  }
+
+  .controls {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  /* The badge already says which track it is, so its name makes room. */
+  .board {
+    gap: 12px 20px;
+  }
+
+  .board-landmarks {
+    width: 170px;
+  }
+
+  .board-tracks {
+    grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  }
+
+  .board-name {
+    display: none;
+  }
+
+  .board-title {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .board-tracks li {
+    min-height: 2.4em;
+  }
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  header {
     gap: 8px;
-    width: 100%;
+    padding: 10px 12px;
+  }
+
+  h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1.25rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .toolbar button,
   .toggle-face {
-    padding-inline: 10px;
+    padding-inline: 11px;
     font-size: 0.875rem;
   }
 
-  /* Two rows: direction and opening a file, then zoom and the rest. */
-  .zoom,
-  .files {
-    display: contents;
+  .controls {
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
-  .toolbar .primary {
+  .zoom {
     flex: 1;
-  }
-
-  .zoom input,
-  .zoom button,
-  .files button:not(.primary) {
-    order: 1;
-  }
-
-  .zoom label {
-    position: absolute;
-    clip-path: inset(50%);
   }
 
   .zoom input {
@@ -953,40 +1055,64 @@ main {
     min-width: 60px;
   }
 
+  .toggle-name,
+  .zoom label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .files {
+    gap: 8px;
+  }
+
+  .toolbar .more {
+    display: block;
+  }
+
+  .more-items {
+    position: fixed;
+    inset: calc(var(--control) + 16px) 12px auto auto;
+    margin: 0;
+    padding: 8px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--land);
+    box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
+  }
+
+  .more-items:not(:popover-open) {
+    display: none;
+  }
+
+  .more-items:popover-open {
+    display: grid;
+    gap: 8px;
+  }
+
   .message {
     padding-inline: 12px;
   }
 
-  .horizontal .head {
-    padding-left: 12px;
+  .board-month {
+    font-size: 1.375rem;
   }
 
-  .horizontal .head-name {
-    display: none;
+  .board .badge,
+  .board .marker {
+    width: 26px;
+    height: 26px;
+    font-size: 0.9375rem;
   }
 
-  .vertical .head {
-    gap: 6px;
-    padding-right: 2px;
-    font-size: 0.8125rem;
+  .detail {
+    right: 12px;
+    bottom: 12px;
+    max-height: calc(100% - 24px);
   }
+}
 
-  .vertical .flag {
-    width: 58px;
-    font-size: 0.75rem;
-  }
-
-  .vertical .badge {
-    width: 28px;
-    height: 28px;
-    font-size: 1rem;
-  }
-
-  .vertical .head {
-    padding-left: calc(var(--band-pad) + var(--line-at) - 14px);
-  }
-
-  /* The month takes the first cell, the tracks fill the rest. */
+/* Phones held upright: the month takes the first cell, the tracks fill the rest. */
+@media (max-width: 700px) {
   .board {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1000,32 +1126,76 @@ main {
     display: contents;
   }
 
-  .vertical .period {
-    padding-right: 0;
-    padding-left: calc(var(--line-at) + 14px);
+  .board-tracks li {
+    min-height: 0;
   }
 
-  .vertical .label-title {
-    font-size: 0.8125rem;
+  .board-title {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+/* Phones on their side: one row above and one below, the rest is timeline. */
+@media (max-height: 500px) {
+  :root {
+    --control: 34px;
+  }
+
+  header {
+    grid-template-columns: 1fr minmax(0, 330px) auto;
+    align-items: center;
+    padding-block: 6px;
+  }
+
+  h1 {
+    font-size: 1.125rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .controls {
+    grid-area: 1 / 2;
+  }
+
+  .files {
+    grid-area: 1 / 3;
+  }
+
+  .board {
+    display: flex;
+    gap: 14px;
+    padding: 5px 12px 6px;
+    overflow: auto hidden;
+  }
+
+  .board-when {
+    display: flex;
+    align-items: center;
   }
 
   .board-month {
-    font-size: 1.375rem;
+    font-size: 1.125rem;
+    translate: none !important;
   }
 
-  .board .badge {
-    width: 26px;
-    height: 26px;
-    font-size: 0.9375rem;
+  .board-landmarks {
+    width: 150px;
+    margin: 0;
   }
 
-  .board-name {
-    display: none;
+  .board-tracks {
+    display: flex;
+    flex: none;
+    max-height: none;
+    overflow: visible;
   }
 
-  .detail {
-    right: 12px;
-    bottom: 12px;
-    max-height: calc(100% - 24px);
+  .board-tracks li {
+    min-height: 0;
+  }
+
+  .board-title {
+    display: block;
+    white-space: nowrap;
   }
 }
