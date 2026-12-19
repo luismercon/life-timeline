@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-A static single-page app (Vite, React, TypeScript) that draws a person's life from a JSON file as a transit map: one line per track, all on a shared time scale. There is no backend, and the user's data never leaves the browser. The JSON format is documented in `README.md`.
+A static single-page app (Vite, React, TypeScript) that draws a person's life from a JSON file as a transit map: one line per track, all on a shared time scale, with landmarks as lines across every track. There is no backend, and the user's data never leaves the browser. The JSON format is documented in `README.md`.
 
 ## Commands
 
@@ -21,6 +21,8 @@ npx tsc -b                                   # type check only
 - **The month is the smallest unit.** A `Month` is an integer, `year * 12 + month - 1` (`src/model/month.ts`). Do not bring in `Date` or day arithmetic for positions: February would become shorter than January, and a month would no longer be 1/12 of a year.
 - **Length is strictly proportional.** A period is drawn exactly `months * pxPerMonth` long. When something does not fit (labels, stations, click targets), shrink or hide that thing and never stretch the period.
 - **The end month is included in the JSON but excluded in the layout.** `Period.end` is the last month of the period, or null while ongoing. `Span.end`, and so `PlacedPeriod.end`, is the first month after it.
+- **A landmark has a month but no length.** It is drawn at the middle of its month and never moved to make room. When landmarks crowd, change the row of the marker or hide the name instead.
+- **Personal timelines stay private.** Git ignores everything in `src/data/` except `sample-life.json`. Do not commit those files or copy from them into the sample, tests or docs.
 
 ## Architecture
 
@@ -32,8 +34,12 @@ Data flows one way: JSON text → `parseLife` (`src/model/schema.ts`) → `layou
 - Overlapping periods go to the first free lane, and an interchange marker joins them to the lane above.
 - If one period ends in the month another starts, that changeover month goes to the newcomer. Exception: when the earlier period is only that one month, both are drawn in parallel.
 
+**Landmark placement** lives in `landmarks.ts`, which works on plain pixel positions:
+- `landmarkRows` picks a row for each marker. `metrics.ts` calls it once for zoom 0, where landmarks are closest together, and keeps the result at every zoom, so that neither markers nor tracks jump.
+- Names run along time in the horizontal view and across it in the vertical view, so each has its own rule for what fits: `roomAfterMarker` and `namesBesideMarkers`.
+
 **Zoom is stored as 0 to 1, not as pixels.** 0 always means "fit the whole life", whatever the window size or orientation. `pxPerMonthAt` converts it.
 
 **Scroll position is anchored to a month.** `Timeline.tsx` keeps the centre month in a ref and scrolls back to it after zooming or switching orientation. Only scrolling by the user may change the anchor, so `handleScroll` ignores the positions the component set itself.
 
-**Validation messages are part of the interface.** `schema.ts` reports every problem at once, naming the track and period ("Education, period 3 (Heimdal School): ..."). Tests assert the exact wording.
+**Validation messages are part of the interface.** `schema.ts` reports every problem at once, naming the track and period ("Education, period 3 (Heimdal School): ...") or the landmark ("Landmark 2 (Daughter born): ..."). Tests assert the exact wording.
