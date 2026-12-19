@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Personal timelines stay out of git. Only the sample belongs in it.
+src/data/*
+!src/data/sample-life.json
