@@ -20,52 +20,8 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
   const input = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="toolbar">
-      <div className="controls">
-        <fieldset className="toggle">
-          <legend className="sr-only">Direction of time</legend>
-          {ORIENTATIONS.map(({ value, label }) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="orientation"
-                className="sr-only"
-                checked={view.orientation === value}
-                onChange={() => onViewChange({ ...view, orientation: value })}
-              />
-              <span className="toggle-face">
-                <svg viewBox="0 0 16 16" aria-hidden="true" data-orientation={value}>
-                  <path d="M1 4.5h14M1 11.5h14" />
-                  <circle cx="5" cy="4.5" r="2" />
-                  <circle cx="10.5" cy="11.5" r="2" />
-                </svg>
-                <span className="toggle-name">{label}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-
-        <div className="zoom">
-          <label htmlFor="zoom">Zoom</label>
-          <input
-            id="zoom"
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={view.zoom}
-            onChange={(event) => onViewChange({ ...view, zoom: Number(event.target.value) })}
-          />
-          <button
-            type="button"
-            disabled={view.zoom === 0}
-            onClick={() => onViewChange({ ...view, zoom: 0 })}
-          >
-            Fit whole life
-          </button>
-        </div>
-      </div>
-
+    <>
+      {/* Next to the name, since these are about the file and not about the view. */}
       <div className="files">
         <input
           ref={input}
@@ -78,11 +34,14 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
             if (file) onOpen(file)
           }}
         />
-        <button type="button" className="primary" onClick={() => input.current?.click()}>
+        <button
+          type="button"
+          className={onBackToSample ? undefined : 'primary'}
+          onClick={() => input.current?.click()}
+        >
           Open JSON
         </button>
-        {/* A menu on small screens. Elsewhere its buttons simply sit in the toolbar. */}
-        <button type="button" className="more" popoverTarget="more" aria-label="More">
+        <button type="button" className="more" popoverTarget="more" aria-label="More file actions">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="2.5" cy="8" r="1.7" />
             <circle cx="8" cy="8" r="1.7" />
@@ -110,6 +69,51 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
           )}
         </div>
       </div>
-    </div>
+
+      <div className="controls">
+        <fieldset className="toggle">
+          <legend className="sr-only">Direction of time</legend>
+          {ORIENTATIONS.map(({ value, label }) => (
+            <label key={value}>
+              <input
+                type="radio"
+                name="orientation"
+                className="sr-only"
+                checked={view.orientation === value}
+                onChange={() => onViewChange({ ...view, orientation: value })}
+              />
+              <span className="toggle-face">
+                {/* Three tracks, running the way they do in that view. */}
+                <svg viewBox="0 0 16 16" aria-hidden="true" data-orientation={value}>
+                  <path d="M1.5 3.5h8M4.5 8h10M2.5 12.5h7" />
+                </svg>
+                <span className="toggle-name">{label}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="zoom">
+          <label htmlFor="zoom">Zoom</label>
+          <input
+            id="zoom"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={view.zoom}
+            onChange={(event) => onViewChange({ ...view, zoom: Number(event.target.value) })}
+          />
+          <button
+            type="button"
+            className="fit"
+            disabled={view.zoom === 0}
+            onClick={() => onViewChange({ ...view, zoom: 0 })}
+          >
+            Fit whole life
+          </button>
+        </div>
+      </div>
+    </>
   )
 }

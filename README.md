@@ -15,7 +15,7 @@ Then open the address it prints.
 
 ## Use it
 
-It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the page, to see your own. **Download sample** gives you a file to start from. On a phone it is in the **…** menu.
+It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the page, to see your own. **Download sample** gives you a file to start from. It is in the **…** menu.
 
 - **Direction:** time runs from left to right on computers and tablets, and from top to bottom on phones. You can switch at any time.
 - **Zoom:** it starts with the whole life on screen. Zoom in to see single months.
@@ -24,7 +24,7 @@ It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the p
 
 ## Your data
 
-There is no server behind the app. Your file stays in your browser, which remembers it until you choose **Back to sample**.
+There is no server behind the app. Your file stays in your browser, which remembers it until you choose **Back to sample** in the **…** menu.
 
 If you keep your file in this project, put it in `src/data/`. Git ignores everything there except the sample, so you will not publish your life by accident.
 

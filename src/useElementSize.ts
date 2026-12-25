@@ -13,7 +13,11 @@ export function useElementSize(ref: RefObject<HTMLElement | null>): Size | null 
     const element = ref.current
     if (!element) return
     const update = () => {
-      const { clientWidth: width, clientHeight: height } = element
+      // Rounded down, because clientHeight may round up, and content that is a fraction
+      // of a pixel too large brings up a scrollbar.
+      const bounds = element.getBoundingClientRect()
+      const width = Math.floor(bounds.width) - (element.offsetWidth - element.clientWidth)
+      const height = Math.floor(bounds.height) - (element.offsetHeight - element.clientHeight)
       setSize((old) => (old?.width === width && old.height === height ? old : { width, height }))
     }
     update()

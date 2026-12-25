@@ -72,30 +72,34 @@ button {
 
 header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 32px;
-  padding: 16px 24px;
+  gap: 20px;
+  padding: 12px 24px;
+  background: var(--band);
 }
 
 h1 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.toolbar,
 .controls {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
-  gap: 10px 24px;
+  gap: 24px;
+  margin-left: auto;
 }
 
-.toolbar button,
+header button,
 .message button,
 .detail-close {
   height: var(--control);
@@ -108,24 +112,24 @@ h1 {
   white-space: nowrap;
 }
 
-.toolbar button:hover:not(:disabled),
+header button:hover:not(:disabled),
 .message button:hover,
 .detail-close:hover {
   background: var(--zone);
 }
 
-.toolbar button:disabled {
+header button:disabled {
   border-color: var(--rule);
   color: var(--muted);
   cursor: default;
 }
 
-.toolbar button.primary {
+header button.primary {
   background: var(--ink);
   color: var(--land);
 }
 
-.toolbar button.primary:hover {
+header button.primary:hover {
   background: #343a43;
 }
 
@@ -133,6 +137,7 @@ h1 {
   display: flex;
   border: 1.5px solid var(--ink);
   border-radius: 6px;
+  background: var(--land);
   overflow: clip;
 }
 
@@ -168,9 +173,10 @@ h1 {
 .toggle svg {
   width: 16px;
   height: 16px;
-  fill: currentColor;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .toggle svg[data-orientation='vertical'] {
@@ -184,6 +190,22 @@ h1 {
   gap: 10px;
 }
 
+.files {
+  flex: none;
+  gap: 6px;
+}
+
+/* No outline: it only takes the slider back to its start. */
+header button.fit,
+header button.fit:disabled {
+  border-color: transparent;
+  background: none;
+}
+
+header button.fit:hover:not(:disabled) {
+  background: var(--zone);
+}
+
 .zoom label {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -195,19 +217,40 @@ h1 {
   accent-color: var(--ink);
 }
 
-.toolbar .more {
-  display: none;
+header .more {
+  width: var(--control);
+  padding: 0;
+  anchor-name: --more;
 }
 
 .more svg {
   display: block;
   width: 16px;
   height: 16px;
+  margin: auto;
   fill: currentColor;
 }
 
+/* The first inset is for browsers that cannot place it under its button. */
 .more-items {
-  display: contents;
+  inset: 60px auto auto 24px;
+  inset: calc(anchor(bottom) + 6px) auto auto anchor(left);
+  position-anchor: --more;
+  width: 200px;
+  margin: 0;
+  padding: 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--land);
+  box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
+}
+
+header .more-items button {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border-color: transparent;
+  text-align: left;
 }
 
 /* Messages ---------------------------------------------------------------- */
@@ -1024,21 +1067,22 @@ main {
   display: none;
 }
 
-/* Tablets and small windows: the name and files on one row, the view below. */
+/* Tablets and small windows: icons say enough, so that one row still holds it all. */
 @media (max-width: 1150px) {
-  header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 10px 16px;
-    padding-block: 12px;
-  }
-
-  .toolbar {
-    display: contents;
+  .toggle-name,
+  .zoom label {
+    position: absolute;
+    clip-path: inset(50%);
   }
 
   .controls {
-    grid-area: 2 / 1 / 3 / 3;
+    gap: 12px;
+  }
+
+  /* A long name gets smaller and wraps before it is cut off. */
+  h1 {
+    font-size: 1.25rem;
+    -webkit-line-clamp: 3;
   }
 
   /* The badge already says which track it is, so its name makes room. */
@@ -1070,29 +1114,24 @@ main {
   }
 }
 
+/* Phones: the name and its file on one row, the view below. */
 @media (max-width: 700px), (max-height: 500px) {
   header {
+    display: grid;
+    grid-template-columns: 1fr auto;
     gap: 8px;
     padding: 10px 12px;
   }
 
-  h1 {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 1.25rem;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .toolbar button,
+  header button,
   .toggle-face {
     padding-inline: 11px;
     font-size: 0.875rem;
   }
 
   .controls {
-    flex-wrap: nowrap;
-    gap: 10px;
+    grid-column: 1 / -1;
+    margin-left: 0;
   }
 
   .zoom {
@@ -1105,38 +1144,9 @@ main {
     min-width: 60px;
   }
 
-  .toggle-name,
-  .zoom label {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .files {
-    gap: 8px;
-  }
-
-  .toolbar .more {
-    display: block;
-  }
-
   .more-items {
-    position: fixed;
-    inset: calc(var(--control) + 16px) 12px auto auto;
-    margin: 0;
-    padding: 8px;
-    border: 2px solid var(--ink);
-    border-radius: 10px;
-    background: var(--land);
-    box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
-  }
-
-  .more-items:not(:popover-open) {
-    display: none;
-  }
-
-  .more-items:popover-open {
-    display: grid;
-    gap: 8px;
+    inset: 60px 12px auto auto;
+    inset: calc(anchor(bottom) + 6px) anchor(right) auto auto;
   }
 
   .message {
@@ -1193,7 +1203,7 @@ main {
   }
 
   header {
-    grid-template-columns: 1fr minmax(0, 330px) auto;
+    grid-template-columns: 1fr auto minmax(0, 330px);
     align-items: center;
     padding-block: 6px;
   }
@@ -1204,11 +1214,7 @@ main {
   }
 
   .controls {
-    grid-area: 1 / 2;
-  }
-
-  .files {
-    grid-area: 1 / 3;
+    grid-column: auto;
   }
 
   .board {
