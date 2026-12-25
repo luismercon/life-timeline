@@ -4,7 +4,7 @@ import { FileDrop } from './components/FileDrop'
 import { Timeline } from './components/Timeline'
 import { Toolbar } from './components/Toolbar'
 import sampleJson from './data/sample-life.json?raw'
-import { layoutLife } from './model/layout'
+import { layoutLife, yearsCovered } from './model/layout'
 import { currentMonth } from './model/month'
 import { parseLife, type Life } from './model/schema'
 import { clearFile, loadFile, saveFile } from './storage'
@@ -105,7 +105,13 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>{source.life.name}</h1>
+        <div className="title">
+          <h1>{source.life.name}</h1>
+          <p>
+            {source.isSample && 'Sample life, '}
+            {yearsCovered(layout)}
+          </p>
+        </div>
         <Toolbar
           view={view}
           onViewChange={setView}

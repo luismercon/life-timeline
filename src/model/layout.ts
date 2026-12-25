@@ -152,6 +152,16 @@ export const isDimmed = (track: PlacedTrack, selectedId: string | null) =>
   !selectedId.startsWith('landmark-') &&
   !track.periods.some((placed) => placed.id === selectedId)
 
+/** The years a life covers, such as "1990 to now". */
+export function yearsCovered({ landmarks, tracks }: TimelineLayout): string {
+  const periods = tracks.flatMap((track) => track.periods)
+  const months = landmarks.map(({ landmark }) => landmark.month)
+  const first = yearOf(Math.min(...periods.map((period) => period.start), ...months))
+  if (periods.some((period) => period.ongoing)) return `${first} to now`
+  const last = yearOf(Math.max(...periods.map((period) => period.end - 1), ...months))
+  return first === last ? String(first) : `${first} to ${last}`
+}
+
 export function periodsAt(track: PlacedTrack, month: Month): PlacedPeriod[] {
   return track.periods.filter((period) => period.start <= month && month < period.end)
 }

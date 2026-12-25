@@ -74,8 +74,19 @@ header {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 12px 24px;
+  min-height: 64px;
+  padding: 8px 24px;
   background: var(--band);
+}
+
+.title {
+  min-width: 0;
+}
+
+.title p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 h1 {
@@ -206,9 +217,35 @@ header button.fit:hover:not(:disabled) {
   background: var(--zone);
 }
 
-.zoom label {
-  font-size: 0.9375rem;
-  font-weight: 600;
+.zoom {
+  gap: 4px;
+}
+
+header button.step,
+header button.step:disabled {
+  width: var(--control);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+header button.step:hover:not(:disabled) {
+  background: var(--zone);
+}
+
+.step svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.step:disabled svg {
+  opacity: 0.6;
 }
 
 .zoom input {
@@ -1069,8 +1106,7 @@ main {
 
 /* Tablets and small windows: icons say enough, so that one row still holds it all. */
 @media (max-width: 1150px) {
-  .toggle-name,
-  .zoom label {
+  .toggle-name {
     position: absolute;
     clip-path: inset(50%);
   }
@@ -1111,6 +1147,17 @@ main {
 
   .board-tracks li {
     min-height: 2.4em;
+  }
+}
+
+/* The slider does the same, and the name needs the room more. */
+@media (max-width: 900px) {
+  .step {
+    display: none;
+  }
+
+  .zoom {
+    gap: 10px;
   }
 }
 
@@ -1203,6 +1250,7 @@ main {
   }
 
   header {
+    min-height: 0;
     grid-template-columns: 1fr auto minmax(0, 330px);
     align-items: center;
     padding-block: 6px;
@@ -1211,6 +1259,10 @@ main {
   h1 {
     font-size: 1.125rem;
     -webkit-line-clamp: 1;
+  }
+
+  .title p {
+    display: none;
   }
 
   .controls {

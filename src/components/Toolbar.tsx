@@ -16,8 +16,13 @@ const ORIENTATIONS: { value: Orientation; label: string }[] = [
   { value: 'vertical', label: 'Vertical' },
 ]
 
+const ZOOM_STEP = 0.1
+
+const clampZoom = (zoom: number) => Math.min(1, Math.max(0, Math.round(zoom * 100) / 100))
+
 export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackToSample }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  const zoomBy = (step: number) => onViewChange({ ...view, zoom: clampZoom(view.zoom + step) })
 
   return (
     <>
@@ -94,7 +99,20 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
         </fieldset>
 
         <div className="zoom">
-          <label htmlFor="zoom">Zoom</label>
+          <label htmlFor="zoom" className="sr-only">
+            Zoom
+          </label>
+          <button
+            type="button"
+            className="step"
+            aria-label="Zoom out"
+            disabled={view.zoom === 0}
+            onClick={() => zoomBy(-ZOOM_STEP)}
+          >
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M4 9h10" />
+            </svg>
+          </button>
           <input
             id="zoom"
             type="range"
@@ -104,6 +122,17 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
             value={view.zoom}
             onChange={(event) => onViewChange({ ...view, zoom: Number(event.target.value) })}
           />
+          <button
+            type="button"
+            className="step"
+            aria-label="Zoom in"
+            disabled={view.zoom === 1}
+            onClick={() => zoomBy(ZOOM_STEP)}
+          >
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M4 9h10M9 4v10" />
+            </svg>
+          </button>
           <button
             type="button"
             className="fit"

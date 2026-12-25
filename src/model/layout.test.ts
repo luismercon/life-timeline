@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { place, pxPerMonthAt } from './geometry'
-import { axisTicks, isDimmed, landmarksAt, layoutLife, periodsAt, shadedZones } from './layout'
+import { axisTicks, isDimmed, landmarksAt, layoutLife, periodsAt, shadedZones, yearsCovered } from './layout'
 import { parseMonth } from './month'
 import type { Life } from './schema'
 
@@ -183,6 +183,19 @@ describe('the axis', () => {
       { start: m('1992-01'), end: m('1995-01') },
       { start: m('2000-01'), end: m('2002-01') },
     ])
+  })
+})
+
+describe('the years a life covers', () => {
+  const years = (...entries: Entry[]) => yearsCovered(layoutLife(life(entries), NOW))
+
+  it('run to now while something is ongoing', () => {
+    expect(years(['A', '1990-05', '1998-07'], ['B', '1998-08'])).toBe('1990 to now')
+  })
+
+  it('end with the last year that is used', () => {
+    expect(years(['A', '1990-05', '1998-12'])).toBe('1990 to 1998')
+    expect(years(['A', '1990-05', '1990-07'])).toBe('1990')
   })
 })
 
