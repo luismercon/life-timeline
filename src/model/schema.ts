@@ -154,6 +154,56 @@ function describePath(data: unknown, path: PropertyKey[]): string {
   return `${track}, period ${path[3] + 1}${title && ` (${title})`}`
 }
 
+/** The track that says where someone lived. Every other track may have overlaps. */
+const isLiving = (name: string) => name.toLowerCase() === 'living'
+
+/**
+ * Whether two periods share a month, given that `earlier` does not start after `later`.
+ * A month in which one ends and the next starts is a changeover, as in layout.ts,
+ * unless the earlier period is only that month.
+ */
+function overlaps(
+  earlier: { start: Month; end: Month | null },
+  later: { start: Month },
+): boolean {
+  if (earlier.end === null || earlier.end > later.start) return true
+  return earlier.end === later.start && earlier.start === earlier.end
+}
+
+/**
+ * Nobody lives in two places at once. Works on the raw data and skips periods that are
+ * wrong in other ways, so that overlaps are reported together with all other problems.
+ */
+function livingErrors(data: unknown): string[] {
+  const { tracks } = (data ?? {}) as { tracks?: unknown }
+  if (!Array.isArray(tracks)) return []
+
+  return tracks.flatMap((track: unknown, trackIndex) => {
+    const { periods } = (track ?? {}) as { periods?: unknown }
+    if (!isLiving(textAt(data, ['tracks', trackIndex, 'name'])) || !Array.isArray(periods)) return []
+
+    const homes = periods
+      .flatMap((raw: unknown, index) => {
+        const { success, data: period } = periodSchema.safeParse(raw)
+        if (!success) return []
+        const end = period.end ? parseMonth(period.end) : null
+        return [{ index, period, start: parseMonth(period.start)!, end }]
+      })
+      .sort((a, b) => a.start - b.start)
+
+    return homes.flatMap((home, position) => {
+      const other = homes.slice(0, position).findLast((earlier) => overlaps(earlier, home))
+      if (!other) return []
+      const where = describePath(data, ['tracks', trackIndex, 'periods', home.index])
+      const until = other.period.end ? `lasts until ${other.period.end}` : 'has no end'
+      return [
+        `${where}: starts ${home.period.start}, but period ${other.index + 1} (${other.period.title}) ` +
+          `${until}. You can only live in one place at a time`,
+      ]
+    })
+  })
+}
+
 export function parseLife(json: string): ParseResult {
   let data: unknown
   try {
@@ -164,12 +214,15 @@ export function parseLife(json: string): ParseResult {
   }
 
   const result = lifeSchema.safeParse(data)
-  if (!result.success) {
+  const overlapErrors = livingErrors(data)
+  if (!result.success || overlapErrors.length > 0) {
+    const issues = result.error?.issues ?? []
     return {
       ok: false,
-      errors: result.error.issues.map(
-        (issue) => `${describePath(data, issue.path)}: ${issue.message}`,
-      ),
+      errors: [
+        ...issues.map((issue) => `${describePath(data, issue.path)}: ${issue.message}`),
+        ...overlapErrors,
+      ],
     }
   }
 

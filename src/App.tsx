@@ -26,10 +26,19 @@ function sampleSource(): Source {
   return { life: result.life, isSample: true }
 }
 
-function initialSource(): Source {
+function initialState(): { source: Source; message: Message | null } {
   const stored = loadFile()
-  const result = stored === null ? null : parseLife(stored)
-  return result?.ok ? { life: result.life, isSample: false } : sampleSource()
+  if (stored === null) return { source: sampleSource(), message: null }
+  const result = parseLife(stored)
+  if (result.ok) return { source: { life: result.life, isSample: false }, message: null }
+  // It was fine when it was opened, but the rules for files may have changed since.
+  return {
+    source: sampleSource(),
+    message: {
+      title: 'Your timeline could not be opened again, so this is the sample',
+      details: result.errors,
+    },
+  }
 }
 
 function downloadSample() {
@@ -42,11 +51,12 @@ function downloadSample() {
 }
 
 export default function App() {
-  const [source, setSource] = useState(initialSource)
+  const [initial] = useState(initialState)
+  const [source, setSource] = useState(initial.source)
   const [openCount, setOpenCount] = useState(0)
   const [view, setView] = useState(startView)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, setMessage] = useState(initial.message)
   const [now] = useState(() => currentMonth())
 
   const layout = useMemo(() => layoutLife(source.life, now), [source, now])

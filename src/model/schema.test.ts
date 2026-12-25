@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import sample from '../data/sample-life.json?raw'
+import { layoutLife } from './layout'
 import { parseMonth } from './month'
 import { parseLife } from './schema'
 
@@ -20,21 +21,24 @@ describe('parseLife', () => {
     expect(errorsFor(sample)).toEqual([])
   })
 
-  it('reads months, and treats a missing or null end as ongoing', () => {
+  it('treats a missing end as ongoing', () => {
+    const result = parseLife(JSON.stringify(withPeriods({ title: 'A', start: '2004-01' })))
+    expect(result.ok && result.life.tracks[0].periods[0].end).toBeNull()
+  })
+
+  it('reads months, and treats a null end as ongoing', () => {
     const result = parseLife(
       JSON.stringify(
         withPeriods(
           period,
-          { title: 'A', start: '2004-01' },
-          { title: 'B', start: '2005-01', end: null },
+          { title: 'A', start: '2004-01', end: null },
         ),
       ),
     )
     if (!result.ok) throw new Error(result.errors.join('\n'))
-    const [first, second, third] = result.life.tracks[0].periods
+    const [first, second] = result.life.tracks[0].periods
     expect(first).toMatchObject({ start: parseMonth('1998-08'), end: parseMonth('2003-06') })
     expect(second.end).toBeNull()
-    expect(third.end).toBeNull()
   })
 
   it('accepts a one-month period', () => {
@@ -74,6 +78,56 @@ describe('parseLife', () => {
       'Track 2: name is missing',
       'Track 2: periods must be a list in [ ]',
     ])
+  })
+
+  it('does not let anyone live in two places at once', () => {
+    const bergen = { title: 'Bergen', start: '2003-01', end: '2005-01' }
+    expect(errorsFor(withPeriods(period, bergen))).toEqual([
+      'Living, period 2 (Bergen): starts 2003-01, but period 1 (Trondheim) lasts until 2003-06. You can only live in one place at a time',
+    ])
+    // The order in the file does not matter, and neither do capitals.
+    const data = withPeriods(bergen, { title: 'Oslo', start: '2001-01' })
+    data.tracks[0].name = 'LIVING'
+    expect(errorsFor(data)).toEqual([
+      'LIVING, period 1 (Bergen): starts 2003-01, but period 2 (Oslo) has no end. You can only live in one place at a time',
+    ])
+  })
+
+  it('lets a move happen within one month', () => {
+    expect(errorsFor(withPeriods(period, { title: 'Bergen', start: '2003-06' }))).toEqual([])
+  })
+
+  it('allows overlaps in every other track', () => {
+    for (const name of ['Education', 'Work', 'Relationships']) {
+      const data = withPeriods(period, { ...period, title: 'Another' })
+      data.tracks[0].name = name
+      expect(errorsFor(data)).toEqual([])
+    }
+  })
+
+  it('reports overlapping homes along with other problems', () => {
+    const data = { ...withPeriods(period, { ...period, title: 'Bergen' }, { title: 'Oslo' }), person: {} }
+    expect(errorsFor(data)).toEqual([
+      'Person: name is missing',
+      'Living, period 3 (Oslo): start is missing',
+      'Living, period 2 (Bergen): starts 1998-08, but period 1 (Trondheim) lasts until 2003-06. You can only live in one place at a time',
+    ])
+  })
+
+  it('allows exactly the homes that are drawn as a single line', () => {
+    const months = ['2001-01', '2001-02', '2001-03', '2001-04']
+    const spans = months.flatMap((start, i) => [...months.slice(i), null].map((end) => ({ start, end })))
+    for (const a of spans) {
+      for (const b of spans) {
+        const data = withPeriods({ title: 'A', ...a }, { title: 'B', ...b })
+        const free = structuredClone(data)
+        free.tracks[0].name = 'Work'
+        const result = parseLife(JSON.stringify(free))
+        if (!result.ok) throw new Error(result.errors.join('\n'))
+        const { lanes } = layoutLife(result.life, parseMonth('2010-01')!).tracks[0]
+        expect([a, b, errorsFor(data).length]).toEqual([a, b, lanes - 1])
+      }
+    }
   })
 
   it('reads landmarks, and does without them', () => {

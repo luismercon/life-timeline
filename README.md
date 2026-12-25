@@ -84,6 +84,7 @@ How dates are drawn:
 - The end month counts. `"start": "2014-07", "end": "2014-07"` is one month long.
 - If one period ends in the month the next one starts, that month is drawn as part of the next one.
 - Periods that overlap within a track are drawn side by side.
+- The track named `Living` cannot have overlaps, since nobody lives in two places at once. Moving within a month is fine: one home can end in the month the next one starts.
 - Months with nothing between two periods are drawn as a dotted line.
 - A landmark's line runs through the middle of its month.
 - When landmarks are too close together for all their names, some names are shortened or hidden until you zoom in. On a phone held upright, the vertical view shows only the markers.
