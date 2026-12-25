@@ -829,21 +829,31 @@ main {
 }
 
 .period[data-short]::after {
+  --tap: 24px;
+  --grow: max(0px, (var(--tap) - var(--length)) / 2);
+  --before: calc(-1 * min(var(--grow), var(--tap-before)));
+  --after: calc(-1 * min(var(--grow), var(--tap-after)));
   position: absolute;
   content: '';
 }
 
+@media (pointer: coarse) {
+  .period[data-short]::after {
+    --tap: 44px;
+  }
+}
+
 .horizontal .period[data-short]::after {
-  inset: 0 calc(50% - 12px);
+  inset: 0 var(--after) 0 var(--before);
 }
 
 .vertical .period[data-short]::after {
-  inset: calc(50% - 12px) 0;
+  inset: var(--before) 0 var(--after);
 }
 
 .horizontal .period {
   justify-content: flex-end;
-  padding: 0 0 calc(var(--lane) - var(--line-at) + 15px) var(--indent);
+  padding: 0 0 calc(var(--lane) - var(--line-at) + 15px);
 }
 
 .vertical .period {
@@ -861,6 +871,8 @@ main {
   left: calc(var(--head-main) + 13px);
   width: max-content;
   max-width: var(--room);
+  /* Not padding on the period, which would make a short one wider than its months. */
+  margin-left: var(--indent);
 }
 
 .vertical .label {

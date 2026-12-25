@@ -3,6 +3,7 @@ import { place, type Orientation } from '../model/geometry'
 import { isDimmed, type PlacedPeriod, type PlacedTrack, type Span } from '../model/layout'
 import { formatDuration, formatRange, type Month } from '../model/month'
 import { isReadable, roomForName } from '../model/names'
+import { TAP, tapRoom } from '../model/tap'
 import { Branch } from './Branch'
 import { branchBend, type Metrics } from './metrics'
 import type { TextWidth } from './useTextWidth'
@@ -24,7 +25,7 @@ interface Props {
 const STATION = 22
 const ARROW = 20
 
-// Space around a name. The padding of .period in index.css matches these.
+// Space around a name. The styles of .period and .label in index.css match these.
 /** Horizontal view: between a name and the line below it, and before its first letter. */
 const LABEL_GAP = 15
 const LABEL_INDENT = 13
@@ -170,6 +171,8 @@ export const Track = memo(function Track({
       {track.periods.map((placed, index) => {
         const length = lengthOf(placed)
         const next = track.periods.slice(index + 1).find((other) => other.lane === placed.lane)
+        const previous = track.periods.slice(0, index).findLast((other) => other.lane === placed.lane)
+        const tap = tapRoom(placed, previous, next, pxPerMonth)
         const name = nameStart(placed)
         const room = roomForName(name, next ? nameStart(next) : null, metrics.planeMain)
         // Only show what fits before the next name. The period itself keeps its true length.
@@ -190,7 +193,7 @@ export const Track = memo(function Track({
             id={`item-${placed.id}`}
             type="button"
             className="period"
-            data-short={length < 24 || undefined}
+            data-short={length < TAP || undefined}
             aria-label={labelOf(placed)}
             aria-expanded={placed.id === selectedId}
             style={
@@ -201,6 +204,9 @@ export const Track = memo(function Track({
                   length,
                   breadth: lane,
                 }),
+                '--length': `${length}px`,
+                '--tap-before': `${tap.before}px`,
+                '--tap-after': `${tap.after}px`,
                 ...(horizontal && { '--indent': `${name.indent}px`, '--room': `${room}px` }),
               } as CSSProperties
             }
