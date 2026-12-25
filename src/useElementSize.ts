@@ -12,16 +12,16 @@ export function useElementSize(ref: RefObject<HTMLElement | null>): Size | null 
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    const update = () => {
-      // Rounded down, because clientHeight may round up, and content that is a fraction
-      // of a pixel too large brings up a scrollbar.
-      const bounds = element.getBoundingClientRect()
-      const width = Math.floor(bounds.width) - (element.offsetWidth - element.clientWidth)
-      const height = Math.floor(bounds.height) - (element.offsetHeight - element.clientHeight)
+    const update = (width: number, height: number) =>
       setSize((old) => (old?.width === width && old.height === height ? old : { width, height }))
-    }
-    update()
-    const observer = new ResizeObserver(update)
+
+    update(element.clientWidth, element.clientHeight)
+    // clientHeight is rounded, and may be more than there is. Content of that size brings up
+    // scrollbars, which make the content smaller, which hides them again, without end. The
+    // observer knows the exact size before anything is painted, so that one is rounded down.
+    const observer = new ResizeObserver(([{ contentRect }]) =>
+      update(Math.floor(contentRect.width), Math.floor(contentRect.height)),
+    )
     observer.observe(element)
     return () => observer.disconnect()
   }, [ref])
