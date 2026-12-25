@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { place, pxPerMonthAt } from './geometry'
-import { axisTicks, landmarksAt, layoutLife, periodsAt, shadedZones } from './layout'
+import { axisTicks, isDimmed, landmarksAt, layoutLife, periodsAt, shadedZones } from './layout'
 import { parseMonth } from './month'
 import type { Life } from './schema'
 
@@ -82,13 +82,22 @@ describe('overlaps and gaps', () => {
     expect(track.gaps).toEqual([{ start: m('2001-10'), end: m('2002-01') }])
   })
 
-  it('ends the line only where nothing follows directly', () => {
+  it('ends the line only where nothing follows, directly or after a gap', () => {
     const track = trackOf(
       ['A', '2001-01', '2001-06'],
       ['B', '2001-07', '2001-09'],
       ['C', '2002-01', '2002-02'],
     )
-    expect(track.periods.map((placed) => placed.terminus)).toEqual([false, true, true])
+    expect(track.periods.map((placed) => placed.terminus)).toEqual([false, false, true])
+  })
+
+  it('ends a parallel line even when a gap follows on the main line', () => {
+    const track = trackOf(
+      ['A', '2001-01', '2001-06'],
+      ['B', '2001-03', '2001-09'],
+      ['C', '2002-01', '2002-02'],
+    )
+    expect(track.periods.map((placed) => placed.terminus)).toEqual([true, true, true])
   })
 
   it('does not depend on the order in the file', () => {
@@ -99,6 +108,23 @@ describe('overlaps and gaps', () => {
   it('handles a track without periods', () => {
     const layout = layoutLife(life([['A', '2001-01', '2001-06']], []), NOW)
     expect(layout.tracks[1]).toMatchObject({ lanes: 1, periods: [], gaps: [] })
+  })
+})
+
+describe('selecting', () => {
+  const [first, second] = layoutLife(
+    life([['A', '2001-01', '2001-06']], [['B', '2001-01', '2001-06']]),
+    NOW,
+  ).tracks
+
+  it('a period dims the other tracks', () => {
+    const { id } = first.periods[0]
+    expect([first, second].map((track) => isDimmed(track, id))).toEqual([false, true])
+  })
+
+  it('a landmark or nothing dims no track', () => {
+    expect(isDimmed(first, 'landmark-0')).toBe(false)
+    expect(isDimmed(first, null)).toBe(false)
   })
 })
 

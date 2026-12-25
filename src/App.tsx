@@ -150,9 +150,20 @@ export default function App() {
           onSelect={setSelectedId}
         />
         {selectedTrack && selected && (
-          <PeriodDetail track={selectedTrack} placed={selected} onClose={closeDetail} />
+          <PeriodDetail
+            track={selectedTrack}
+            placed={selected}
+            orientation={view.orientation}
+            onClose={closeDetail}
+          />
         )}
-        {selectedLandmark && <LandmarkDetail placed={selectedLandmark} onClose={closeDetail} />}
+        {selectedLandmark && (
+          <LandmarkDetail
+            placed={selectedLandmark}
+            orientation={view.orientation}
+            onClose={closeDetail}
+          />
+        )}
       </main>
 
       <FileDrop onFile={openFile} />

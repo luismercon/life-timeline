@@ -1,11 +1,18 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { placeCard } from '../model/card'
+import type { Orientation, Rect } from '../model/geometry'
 import type { PlacedLandmark, PlacedPeriod, PlacedTrack } from '../model/layout'
 import { formatDuration, formatMonth, formatRange } from '../model/month'
 import { Badge } from './Badge'
 import { Marker } from './Marker'
 
+/** Small screens keep the card at the bottom. The same limits as in index.css. */
+const SMALL_SCREEN = '(max-width: 700px), (max-height: 500px)'
+
 interface PanelProps {
   id: string
+  orientation: Orientation
+  color?: string
   kind: ReactNode
   title: string
   dates: ReactNode
@@ -14,8 +21,63 @@ interface PanelProps {
   onClose: () => void
 }
 
-function Panel({ id, kind, title, dates, location, description, onClose }: PanelProps) {
+/**
+ * Puts the card next to the item it is about and keeps it there while the timeline
+ * scrolls or changes size. Without room beside the item, index.css decides.
+ */
+function moveCard(card: HTMLElement, id: string, orientation: Orientation) {
+  const main = card.parentElement!
+  const scroller = main.querySelector('.scroller')!
+  const corner = main.querySelector('.corner')
+  const item = document.getElementById(`item-${id}`)
+  const origin = main.getBoundingClientRect()
+  const rectOf = (element: Element): Rect => {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    return { left: left - origin.left, top: top - origin.top, width, height }
+  }
+
+  let at: { left: number; top: number } | null = null
+  if (corner && item && !window.matchMedia(SMALL_SCREEN).matches) {
+    // The corner is where the sticky years and track names end.
+    const names = rectOf(corner)
+    const view = rectOf(scroller)
+    const left = names.left + names.width
+    const top = names.top + names.height
+    const room = {
+      left,
+      top,
+      width: view.left + scroller.clientWidth - left,
+      height: view.top + scroller.clientHeight - top,
+    }
+    const size = { width: card.offsetWidth, height: card.offsetHeight }
+    at = placeCard(orientation, rectOf(item), size, room)
+  }
+  card.style.inset = at ? `${at.top}px auto auto ${at.left}px` : ''
+}
+
+function Panel({ id, orientation, color, kind, title, dates, location, description, onClose }: PanelProps) {
   const panel = useRef<HTMLElement>(null)
+
+  // After every render, since zooming and turning the timeline move the item.
+  useLayoutEffect(() => {
+    moveCard(panel.current!, id, orientation)
+  })
+
+  useEffect(() => {
+    const card = panel.current!
+    const scroller = card.parentElement!.querySelector('.scroller')!
+    const move = () => moveCard(card, id, orientation)
+    const observer = new ResizeObserver(move)
+    observer.observe(scroller)
+    observer.observe(card)
+    const sheet = scroller.querySelector('.sheet')
+    if (sheet) observer.observe(sheet)
+    scroller.addEventListener('scroll', move, { passive: true })
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener('scroll', move)
+    }
+  }, [id, orientation])
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true })
@@ -36,6 +98,7 @@ function Panel({ id, kind, title, dates, location, description, onClose }: Panel
       role="dialog"
       aria-labelledby="detail-title"
       tabIndex={-1}
+      style={color ? ({ '--line': color } as CSSProperties) : undefined}
     >
       <p className="detail-kind">{kind}</p>
       <h2 id="detail-title">{title}</h2>
@@ -52,15 +115,18 @@ function Panel({ id, kind, title, dates, location, description, onClose }: Panel
 interface PeriodDetailProps {
   track: PlacedTrack
   placed: PlacedPeriod
+  orientation: Orientation
   onClose: () => void
 }
 
-export function PeriodDetail({ track, placed, onClose }: PeriodDetailProps) {
+export function PeriodDetail({ track, placed, orientation, onClose }: PeriodDetailProps) {
   const { period } = placed
   const months = (period.end ?? placed.end - 1) - period.start + 1
   return (
     <Panel
       id={placed.id}
+      orientation={orientation}
+      color={track.color}
       kind={
         <>
           <Badge track={track} />
@@ -83,14 +149,16 @@ export function PeriodDetail({ track, placed, onClose }: PeriodDetailProps) {
 
 interface LandmarkDetailProps {
   placed: PlacedLandmark
+  orientation: Orientation
   onClose: () => void
 }
 
-export function LandmarkDetail({ placed, onClose }: LandmarkDetailProps) {
+export function LandmarkDetail({ placed, orientation, onClose }: LandmarkDetailProps) {
   const { landmark } = placed
   return (
     <Panel
       id={placed.id}
+      orientation={orientation}
       kind={
         <>
           <Marker emoji={landmark.emoji} />

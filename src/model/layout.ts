@@ -16,7 +16,7 @@ export interface PlacedPeriod extends Span {
   /** Alternates along a lane so neighbours can be told apart. */
   shade: 0 | 1
   ongoing: boolean
-  /** True when nothing follows directly on the same lane. */
+  /** True when the line stops here: no period follows directly, and no dotted gap leads on. */
   terminus: boolean
 }
 
@@ -110,14 +110,22 @@ function badgeFor(name: string, names: string[]): string {
 export function layoutLife(life: Life, now: Month): TimelineLayout {
   const names = life.tracks.map((track) => track.name)
   const tracks = life.tracks.map((track, index): PlacedTrack => {
-    const periods = placePeriods(track, index, now)
+    const placed = placePeriods(track, index, now)
+    const gaps = findGaps(placed)
+    // Gaps are dotted on the main line, so only that line carries on through them.
+    const leadsOn = ({ lane, end }: PlacedPeriod) =>
+      lane === 0 && gaps.some((gap) => gap.start === end)
+    const periods = placed.map((period) => ({
+      ...period,
+      terminus: period.terminus && !leadsOn(period),
+    }))
     return {
       name: track.name,
       badge: badgeFor(track.name, names),
       color: track.color ?? LINE_COLORS[index % LINE_COLORS.length],
       lanes: Math.max(1, ...periods.map((period) => period.lane + 1)),
       periods,
-      gaps: findGaps(periods),
+      gaps,
     }
   })
 
@@ -136,6 +144,12 @@ export function layoutLife(life: Life, now: Month): TimelineLayout {
     tracks,
   }
 }
+
+/** While one period is selected, the other tracks step back. A landmark concerns them all. */
+export const isDimmed = (track: PlacedTrack, selectedId: string | null) =>
+  selectedId !== null &&
+  !selectedId.startsWith('landmark-') &&
+  !track.periods.some((placed) => placed.id === selectedId)
 
 export function periodsAt(track: PlacedTrack, month: Month): PlacedPeriod[] {
   return track.periods.filter((period) => period.start <= month && month < period.end)

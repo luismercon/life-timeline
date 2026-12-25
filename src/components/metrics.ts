@@ -40,6 +40,11 @@ export const STRIP_PAD = 4
 /** Roughly how long a name is in pixels. Only used to choose a row, never to place anything. */
 const nameLength = (title: string) => Math.min(240, 14 + title.length * 8)
 
+const BEND = 24
+
+/** How far into its period a branch bends. Short periods get a tighter bend, never a longer line. */
+export const branchBend = (length: number, lane: number) => Math.min(BEND, length, lane / 2)
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export function measure(

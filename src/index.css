@@ -4,6 +4,10 @@
   --land: #ffffff;
   --zone: #edf1f3;
   --rule: #d3dade;
+  /* Quiet things behind the tracks. */
+  --band: #f5f7f8;
+  --thread: #c5ccd2;
+  --ring: #7b858f;
   --focus: #0b5fd9;
   --control: 36px;
 
@@ -482,23 +486,27 @@ main {
 .gap,
 .segment,
 .terminus,
-.connector,
+.branch,
 .station,
 .period {
   position: absolute;
 }
 
 .zone {
-  background: var(--zone);
+  background: var(--band);
 }
 
 .guide {
-  background: rgb(21 24 29 / 16%);
+  background: rgb(21 24 29 / 11%);
 }
 
 /* Landmarks: one marker in the strip, one line across every track. */
 .landmark-line {
   position: absolute;
+  background: var(--thread);
+}
+
+.landmark-line[data-current] {
   background: var(--ink);
 }
 
@@ -544,13 +552,18 @@ main {
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--ring);
   border-radius: 50%;
   background: var(--land);
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   font-size: 1.0625rem;
   font-variant-emoji: emoji;
   line-height: 1;
+}
+
+.landmark:hover .marker,
+.landmark[data-current] .marker {
+  border-color: var(--ink);
 }
 
 .marker svg {
@@ -566,9 +579,33 @@ main {
   paint-order: stroke fill;
 }
 
+.track,
+.head {
+  transition: opacity 0.15s ease-out;
+}
+
+.head[data-dimmed],
+.track[data-dimmed] {
+  opacity: 0.35;
+}
+
+/* Still there to be picked, so it comes back when reached for. */
+.track[data-dimmed]:is(:hover, :focus-within) {
+  opacity: 0.8;
+}
+
 .segment,
 .terminus {
   background: var(--line);
+}
+
+.branch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--line);
+  pointer-events: none;
 }
 
 /* Brighter, but the same hue, so a track never looks like another one. */
@@ -577,27 +614,39 @@ main {
   background: oklch(from var(--line) min(l + 0.12, 0.8) c calc(h + 6));
 }
 
+.branch[data-shade='1'] {
+  fill: oklch(from var(--line) min(l + 0.12, 0.8) c calc(h + 6));
+}
+
+.horizontal .segment {
+  clip-path: inset(0 0 0 var(--bend));
+}
+
+.vertical .segment {
+  clip-path: inset(var(--bend) 0 0);
+}
+
 .horizontal .segment[data-ongoing] {
   clip-path: polygon(
-    0 var(--inset),
+    var(--bend) var(--inset),
     calc(100% - var(--head)) var(--inset),
     calc(100% - var(--head)) 0,
     100% 50%,
     calc(100% - var(--head)) 100%,
     calc(100% - var(--head)) calc(100% - var(--inset)),
-    0 calc(100% - var(--inset))
+    var(--bend) calc(100% - var(--inset))
   );
 }
 
 .vertical .segment[data-ongoing] {
   clip-path: polygon(
-    var(--inset) 0,
+    var(--inset) var(--bend),
     var(--inset) calc(100% - var(--head)),
     0 calc(100% - var(--head)),
     50% 100%,
     100% calc(100% - var(--head)),
     calc(100% - var(--inset)) calc(100% - var(--head)),
-    calc(100% - var(--inset)) 0
+    calc(100% - var(--inset)) var(--bend)
   );
 }
 
@@ -610,13 +659,14 @@ main {
 }
 
 .station {
-  border: 3px solid var(--ink);
+  border: 3px solid var(--line);
   border-radius: 50%;
   background: var(--land);
 }
 
-.connector {
-  background: var(--ink);
+/* Black is kept for the places where two lines meet. */
+.station[data-interchange] {
+  border-color: var(--ink);
 }
 
 .period {
@@ -661,7 +711,7 @@ main {
 
 .horizontal .period {
   justify-content: flex-end;
-  padding: 0 0 calc(var(--lane) - var(--line-at) + 15px) 13px;
+  padding: 0 0 calc(var(--lane) - var(--line-at) + 15px) var(--indent);
 }
 
 .vertical .period {
@@ -863,7 +913,7 @@ main {
   max-height: calc(100% - 150px);
   padding: 18px 20px 20px;
   overflow-y: auto;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line, var(--ink));
   border-radius: 10px;
   background: var(--land);
   box-shadow: 0 12px 32px rgb(21 24 29 / 22%);

@@ -1,9 +1,10 @@
 import { memo, type CSSProperties } from 'react'
 import { place, type Orientation } from '../model/geometry'
-import type { PlacedPeriod, PlacedTrack, Span } from '../model/layout'
+import { isDimmed, type PlacedPeriod, type PlacedTrack, type Span } from '../model/layout'
 import { formatDuration, formatRange, type Month } from '../model/month'
 import { isReadable } from '../model/names'
-import type { Metrics } from './metrics'
+import { Branch } from './Branch'
+import { branchBend, type Metrics } from './metrics'
 import type { TextWidth } from './useTextWidth'
 
 interface Props {
@@ -27,6 +28,8 @@ const ARROW = 20
 /** Horizontal view: between a name and the line below it, and before its first letter. */
 const LABEL_GAP = 15
 const LABEL_INDENT = 13
+/** A branch bends into its line where the name would start. */
+const BRANCH_INDENT = 20
 /** Vertical view: above a name. */
 const LABEL_TOP = 2
 const LINE_HEIGHT = 1.1
@@ -73,10 +76,30 @@ export const Track = memo(function Track({
   }
 
   return (
-    <div className="track" style={{ '--line': track.color } as CSSProperties}>
+    <div
+      className="track"
+      data-dimmed={isDimmed(track, selectedId) || undefined}
+      style={{ '--line': track.color } as CSSProperties}
+    >
       {track.gaps.map((gap) => (
         <div key={gap.start} className="gap" style={along(gap, 0, 4)} />
       ))}
+
+      {/* Behind the lines, so that a branch comes out from under the line it leaves. */}
+      {track.periods
+        .filter((placed) => placed.lane > 0)
+        .map((placed) => (
+          <Branch
+            key={placed.id}
+            orientation={orientation}
+            main={mainOf(placed.start)}
+            from={lineCross(placed.lane - 1)}
+            to={lineCross(placed.lane)}
+            length={lengthOf(placed)}
+            line={line}
+            shade={placed.shade}
+          />
+        ))}
 
       {track.periods.map((placed) => (
         <div
@@ -91,6 +114,8 @@ export const Track = memo(function Track({
               ...along(placed, placed.lane, placed.ongoing ? arrowBreadth : line),
               '--head': `${Math.min(ARROW, lengthOf(placed))}px`,
               '--inset': `${(arrowBreadth - line) / 2}px`,
+              // The bend of a branch draws the first stretch of its period. They share a pixel to hide the seam.
+              '--bend': `${placed.lane > 0 ? Math.max(0, branchBend(lengthOf(placed), lane) - 1) : 0}px`,
             } as CSSProperties
           }
         />
@@ -116,44 +141,18 @@ export const Track = memo(function Track({
           )
         })}
 
-      {track.periods
-        .filter((placed) => placed.lane > 0)
-        .map((placed) => {
-          const size = stationSize(lengthOf(placed))
-          const ends = [placed.lane - 1, placed.lane]
-          return (
-            <div key={placed.id}>
-              <div
-                className="connector"
-                style={place(orientation, {
-                  main: mainOf(placed.start) - 3,
-                  cross: lineCross(ends[0]),
-                  length: 6,
-                  breadth: lane,
-                })}
-              />
-              <div
-                className="station"
-                style={place(orientation, {
-                  main: mainOf(placed.start) - size / 2,
-                  cross: lineCross(ends[0]) - size / 2,
-                  length: size,
-                  breadth: size,
-                })}
-              />
-            </div>
-          )
-        })}
-
+      {/* A branch has its station where it leaves the other line. */}
       {track.periods.map((placed) => {
         const size = stationSize(lengthOf(placed))
+        const branches = placed.lane > 0
         return (
           <div
             key={placed.id}
             className="station"
+            data-interchange={branches || undefined}
             style={place(orientation, {
               main: mainOf(placed.start) - size / 2,
-              cross: lineCross(placed.lane) - size / 2,
+              cross: lineCross(branches ? placed.lane - 1 : placed.lane) - size / 2,
               length: size,
               breadth: size,
             })}
@@ -163,12 +162,13 @@ export const Track = memo(function Track({
 
       {track.periods.map((placed) => {
         const length = lengthOf(placed)
+        const indent = placed.lane > 0 ? BRANCH_INDENT : LABEL_INDENT
         // Only show what fits inside the period's true length.
         const lineHeight = labelSize * LINE_HEIGHT
         const heightForLabel = horizontal ? lineAt - LABEL_GAP : length - LABEL_TOP
         const titleLines = heightForLabel >= 2 * lineHeight ? 2 : 1
         const showTitle = horizontal
-          ? isReadable(placed.period.title, length - LABEL_INDENT, titleLines, (text) =>
+          ? isReadable(placed.period.title, length - indent, titleLines, (text) =>
               textWidth(text, labelSize),
             )
           : heightForLabel >= lineHeight
@@ -184,12 +184,17 @@ export const Track = memo(function Track({
             data-short={length < 24 || undefined}
             aria-label={labelOf(placed)}
             aria-expanded={placed.id === selectedId}
-            style={place(orientation, {
-              main: mainOf(placed.start),
-              cross: laneCross(placed.lane),
-              length,
-              breadth: lane,
-            })}
+            style={
+              {
+                ...place(orientation, {
+                  main: mainOf(placed.start),
+                  cross: laneCross(placed.lane),
+                  length,
+                  breadth: lane,
+                }),
+                '--indent': `${indent}px`,
+              } as CSSProperties
+            }
             onClick={() => onSelect(placed.id)}
             onFocus={() => onFocusMonth(placed.start)}
             onBlur={() => onFocusMonth(null)}

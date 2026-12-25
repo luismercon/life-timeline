@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { place, type Orientation } from '../model/geometry'
-import { axisTicks, shadedZones, type TimelineLayout } from '../model/layout'
+import { axisTicks, isDimmed, shadedZones, type TimelineLayout } from '../model/layout'
 import { formatMonth, type Month } from '../model/month'
 import { useElementSize } from '../useElementSize'
 import { Badge } from './Badge'
@@ -226,6 +226,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                 <div
                   key={index}
                   className="head"
+                  data-dimmed={isDimmed(track, selectedId) || undefined}
                   style={place(orientation, {
                     main: 0,
                     cross: metrics.bands[index].cross,
@@ -267,6 +268,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
                 month={month}
                 orientation={orientation}
                 metrics={metrics}
+                selectedId={selectedId}
               />
               <div className="lines">
                 {layout.tracks.map((track, index) => (

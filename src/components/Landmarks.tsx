@@ -15,11 +15,11 @@ interface Props {
   month: Month
   orientation: Orientation
   metrics: Metrics
+  selectedId: string | null
 }
 
 interface StripProps extends Props {
   textWidth: TextWidth
-  selectedId: string | null
   onSelect: (id: string) => void
   onPointMonth: (month: Month | null) => void
   onTapMonth: (month: Month) => void
@@ -41,13 +41,20 @@ const middleOf = (month: Month, origin: Month, pxPerMonth: number) =>
 const lineMain = (middle: number) => Math.round(middle - LINE / 2)
 
 /** The lines across all tracks. */
-export function LandmarkLines({ landmarks, origin, month, orientation, metrics }: Props) {
+export function LandmarkLines({
+  landmarks,
+  origin,
+  month,
+  orientation,
+  metrics,
+  selectedId,
+}: Props) {
   return landmarks.map(({ id, landmark }) => (
     <div
       key={id}
       className="landmark-line"
       data-landmark={id}
-      data-current={landmark.month === month || undefined}
+      data-current={landmark.month === month || id === selectedId || undefined}
       style={place(orientation, {
         main: lineMain(middleOf(landmark.month, origin, metrics.pxPerMonth)),
         cross: 0,
@@ -90,7 +97,7 @@ export function LandmarkStrip({
         <div
           key={id}
           className="landmark-line"
-          data-current={landmark.month === month || undefined}
+          data-current={landmark.month === month || id === selectedId || undefined}
           style={place(orientation, {
             main: lineMain(at[index]),
             cross: markerCross(index) + MARKER / 2,
@@ -117,7 +124,7 @@ export function LandmarkStrip({
             id={`item-${id}`}
             type="button"
             className="landmark"
-            data-current={landmark.month === month || undefined}
+            data-current={landmark.month === month || id === selectedId || undefined}
             aria-label={`Landmark: ${landmark.title}, ${formatMonth(landmark.month)}`}
             aria-expanded={id === selectedId}
             style={horizontal ? { left, top, height, maxWidth: width } : { left, top, height, width }}
