@@ -21,7 +21,7 @@ It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the p
 - **Zoom:** it starts with the whole life on screen. Zoom in to see single months.
 - **Any month:** point at it, and the sign at the bottom shows what was going on in every track.
 - **Details:** click a period or a landmark to see its dates, location and description.
-- **Dark theme:** it follows the setting of your device. Dark track colours are drawn a little lighter there, so that they stay visible.
+- **Dark theme:** it follows the setting of your device. The button at the end of the header switches between light and dark, and the browser remembers your choice. Dark track colours are drawn a little lighter there, so that they stay visible.
 
 ## Your data
 

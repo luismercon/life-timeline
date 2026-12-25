@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { Orientation } from '../model/geometry'
+import { useTheme } from '../useTheme'
 import type { View } from '../view'
 
 interface Props {
@@ -22,6 +23,7 @@ const clampZoom = (zoom: number) => Math.min(1, Math.max(0, Math.round(zoom * 10
 
 export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackToSample }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  const [theme, switchTheme] = useTheme()
   const zoomBy = (step: number) => onViewChange({ ...view, zoom: clampZoom(view.zoom + step) })
 
   return (
@@ -142,6 +144,23 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
             Fit whole life
           </button>
         </div>
+
+        <button
+          type="button"
+          className="theme"
+          aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          onClick={switchTheme}
+        >
+          {/* Shows what it switches to. */}
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            {theme === 'dark' ? (
+              <path d="M9 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 1.5v1.3M9 15.2v1.3M1.5 9h1.3M15.2 9h1.3M3.7 3.7l.9.9M13.4 13.4l.9.9M3.7 14.3l.9-.9M13.4 4.6l.9-.9" />
+            ) : (
+              <path d="M15.2 10.9A6.7 6.7 0 0 1 7.1 2.8a6.7 6.7 0 1 0 8.1 8.1Z" />
+            )}
+          </svg>
+        </button>
       </div>
     </>
   )

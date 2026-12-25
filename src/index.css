@@ -28,33 +28,32 @@
   font: 16px/1.35 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
   background: var(--land);
-  color-scheme: light dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e9edf1;
-    --muted: #a3adb8;
-    --land: #14171b;
-    --zone: #2a3038;
-    --rule: #3a424c;
-    --band: #1b1f24;
-    --thread: #434c57;
-    --ring: #7b858f;
-    --focus: #6aa5ff;
-    --guide: rgb(255 255 255 / 13%);
-    --raised: #20252b;
-    --shadow: 0 12px 32px rgb(0 0 0 / 55%);
-    --pressed: #c9d0d8;
-    --alarm: #ef6a62;
-    --alarm-land: #3a1b1a;
-    --veil: rgb(20 23 27 / 92%);
-    --sign: #23282f;
-    --sign-edge: #4a535e;
-    --sign-seam: transparent;
-    --darkest-line: 0.58;
-  }
+:root[data-theme='dark'] {
+  --ink: #e9edf1;
+  --muted: #a3adb8;
+  --land: #14171b;
+  --zone: #2a3038;
+  --rule: #3a424c;
+  --band: #1b1f24;
+  --thread: #434c57;
+  --ring: #7b858f;
+  --focus: #6aa5ff;
+  --guide: rgb(255 255 255 / 13%);
+  --raised: #20252b;
+  --shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  --pressed: #c9d0d8;
+  --alarm: #ef6a62;
+  --alarm-land: #3a1b1a;
+  --veil: rgb(20 23 27 / 92%);
+  --sign: #23282f;
+  --sign-edge: #4a535e;
+  --sign-seam: transparent;
+  --darkest-line: 0.58;
+  color-scheme: dark;
 }
 
 /* Set wherever a track shows its colour, which arrives as --track. */
@@ -268,6 +267,7 @@ header button.fit:hover:not(:disabled) {
   gap: 4px;
 }
 
+header button.theme,
 header button.step,
 header button.step:disabled {
   width: var(--control);
@@ -276,10 +276,12 @@ header button.step:disabled {
   background: none;
 }
 
+header button.theme:hover,
 header button.step:hover:not(:disabled) {
   background: var(--zone);
 }
 
+.theme svg,
 .step svg {
   display: block;
   width: 18px;
@@ -289,6 +291,11 @@ header button.step:hover:not(:disabled) {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+header button.theme {
+  flex: none;
 }
 
 .step:disabled svg {
@@ -1223,7 +1230,19 @@ main {
   }
 
   .zoom {
-    gap: 10px;
+    gap: 4px;
+  }
+
+  .zoom input {
+    width: 100px;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  header {
+    gap: 14px;
   }
 }
 
