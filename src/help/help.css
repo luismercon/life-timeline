@@ -1,0 +1,229 @@
+html {
+  scroll-padding-top: 24px;
+}
+
+.help header {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: max(24px, (100% - 1080px) / 2);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.help a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.help-back {
+  flex: none;
+  padding: 7px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--land);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.help-back:hover {
+  background: var(--zone);
+}
+
+.help-page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 56px;
+  max-width: 1128px;
+  margin-inline: auto;
+  padding: 40px 24px 96px;
+}
+
+.help nav ul {
+  position: sticky;
+  top: 24px;
+}
+
+.help nav a {
+  display: block;
+  padding-block: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.help nav a:hover {
+  text-decoration: underline;
+}
+
+.help main {
+  display: block;
+  line-height: 1.55;
+}
+
+.help-page main > section + section {
+  margin-top: 64px;
+}
+
+.help h2 {
+  margin-bottom: 12px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.help h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.help-page main > section > h3 {
+  margin-top: 28px;
+}
+
+.help-page main > section > :is(p, ul, dl) {
+  max-width: 68ch;
+}
+
+.help-page main > section > :not(h2) + :is(p, ul) {
+  margin-top: 12px;
+}
+
+.help-page main > section > ul:not(.help-signs) {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.help-page main > section > ul:not(.help-signs) li + li {
+  margin-top: 6px;
+}
+
+.help figure {
+  margin: 24px 0 0;
+}
+
+.help figcaption {
+  max-width: 68ch;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* The real timeline, but only to look at. */
+.help-overview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  line-height: 1.35;
+}
+
+.help-overview .scroller {
+  overflow: hidden;
+  border-top: 0;
+}
+
+.help-page main > section > .help-signs {
+  max-width: none;
+}
+
+.help-signs li {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 56ch);
+  gap: 32px;
+  align-items: center;
+  padding-block: 18px;
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.help-figure {
+  line-height: 1.35;
+}
+
+.help dt {
+  font-weight: 800;
+}
+
+.help dd {
+  margin: 2px 0 18px;
+}
+
+.help :is(code, kbd) {
+  font: 0.875em/1.5 ui-monospace, Consolas, monospace;
+}
+
+.help kbd {
+  padding: 1px 6px;
+  border: 1.5px solid var(--rule);
+  border-radius: 4px;
+}
+
+.help pre {
+  margin: 16px 0 24px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--band);
+}
+
+.help-table {
+  overflow-x: auto;
+}
+
+.help table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.help :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1.5px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.help tbody th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.help-error {
+  padding: 12px 16px;
+  border: 1.5px solid var(--alarm);
+  border-radius: 6px;
+  background: var(--alarm-land);
+}
+
+@media (max-width: 860px) {
+  .help-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 24px 16px 64px;
+  }
+
+  .help header {
+    padding-inline: 16px;
+  }
+
+  .help nav a {
+    padding-block: 9px;
+  }
+
+  .help-signs li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .help-overview {
+    height: 700px;
+  }
+
+  /* Scrolls sideways rather than squeezing the last column. */
+  .help table {
+    min-width: 600px;
+  }
+}

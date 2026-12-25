@@ -300,6 +300,30 @@ header button.theme {
   flex: none;
 }
 
+.help-link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: 6px;
+  color: inherit;
+}
+
+.help-link:hover {
+  background: var(--zone);
+}
+
+.help-link svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .step:disabled svg {
   opacity: 0.6;
 }
@@ -1608,7 +1632,16 @@ main {
 
   .controls {
     grid-column: 1 / -1;
+    gap: 4px;
     margin-left: 0;
+  }
+
+  .toggle {
+    margin-right: 6px;
+  }
+
+  header button.fit {
+    padding-inline: 6px;
   }
 
   .zoom {
