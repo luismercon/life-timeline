@@ -240,6 +240,9 @@ export function Help() {
               <b>Still going on</b>. The browser keeps a half-filled form, so you can finish it
               later.
             </p>
+            <p>
+              A landmark can have an emoji. Pick one from the row, or type any other in the field.
+            </p>
             <ul>
               <li>
                 <b>Show on timeline</b> opens the result right away.
@@ -329,6 +332,10 @@ export function Help() {
               The browser remembers your file until you choose <b>Back to sample</b> or clear its
               data for this site. It does not follow you to another device: open the file there as
               well.
+            </p>
+            <p>
+              What you typed in the form is kept separately. <b>Clear form</b>, at the bottom of the
+              form, removes it.
             </p>
           </Section>
         </main>

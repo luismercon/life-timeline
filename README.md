@@ -27,7 +27,7 @@ It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the p
 
 ## Your data
 
-There is no server behind the app. Your file stays in your browser, which remembers it until you choose **Back to sample** in the **…** menu.
+There is no server behind the app. Your file stays in your browser, which remembers it until you choose **Back to sample** in the **…** menu. What you type in the form is kept separately, until you choose **Clear form**.
 
 If you keep your file in this project, put it in `src/data/`. Git ignores everything there except the sample, so you will not publish your life by accident.
 

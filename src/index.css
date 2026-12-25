@@ -1545,14 +1545,16 @@ main {
   display: none;
 }
 
-/* Tablets and small windows: icons say enough, so that one row still holds it all. */
-@media (max-width: 1150px) {
+/* Smaller windows and tablets: icons say enough, so that one row still holds it all. */
+@media (max-width: 1250px) {
   .create-name,
   .toggle-name {
     position: absolute;
     clip-path: inset(50%);
   }
+}
 
+@media (max-width: 1150px) {
   .controls {
     gap: 12px;
   }
@@ -1603,15 +1605,19 @@ main {
   }
 
   .zoom input {
-    width: 100px;
+    width: 70px;
+  }
+
+  header button.fit {
+    padding-inline: 6px;
   }
 
   .controls {
-    gap: 8px;
+    gap: 4px;
   }
 
   header {
-    gap: 14px;
+    gap: 10px;
   }
 }
 
