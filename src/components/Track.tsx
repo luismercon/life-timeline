@@ -2,7 +2,7 @@ import { memo, type CSSProperties } from 'react'
 import { place, type Orientation } from '../model/geometry'
 import { isDimmed, type PlacedPeriod, type PlacedTrack, type Span } from '../model/layout'
 import { formatDuration, formatRange, type Month } from '../model/month'
-import { isReadable } from '../model/names'
+import { isReadable, roomForName } from '../model/names'
 import { Branch } from './Branch'
 import { branchBend, type Metrics } from './metrics'
 import type { TextWidth } from './useTextWidth'
@@ -67,6 +67,13 @@ export const Track = memo(function Track({
       length: lengthOf(span),
       breadth,
     })
+
+  /** Where a period's name starts along time. */
+  const nameStart = (placed: PlacedPeriod) => ({
+    main: mainOf(placed.start),
+    indent: !horizontal ? LABEL_TOP : placed.lane > 0 ? BRANCH_INDENT : LABEL_INDENT,
+    branches: horizontal && placed.lane > 0,
+  })
 
   const labelOf = (placed: PlacedPeriod) => {
     const { period } = placed
@@ -160,15 +167,17 @@ export const Track = memo(function Track({
         )
       })}
 
-      {track.periods.map((placed) => {
+      {track.periods.map((placed, index) => {
         const length = lengthOf(placed)
-        const indent = placed.lane > 0 ? BRANCH_INDENT : LABEL_INDENT
-        // Only show what fits inside the period's true length.
+        const next = track.periods.slice(index + 1).find((other) => other.lane === placed.lane)
+        const name = nameStart(placed)
+        const room = roomForName(name, next ? nameStart(next) : null, metrics.planeMain)
+        // Only show what fits before the next name. The period itself keeps its true length.
         const lineHeight = labelSize * LINE_HEIGHT
-        const heightForLabel = horizontal ? lineAt - LABEL_GAP : length - LABEL_TOP
+        const heightForLabel = horizontal ? lineAt - LABEL_GAP : room
         const titleLines = heightForLabel >= 2 * lineHeight ? 2 : 1
         const showTitle = horizontal
-          ? isReadable(placed.period.title, length - indent, titleLines, (text) =>
+          ? isReadable(placed.period.title, room, titleLines, (text) =>
               textWidth(text, labelSize),
             )
           : heightForLabel >= lineHeight
@@ -192,7 +201,7 @@ export const Track = memo(function Track({
                   length,
                   breadth: lane,
                 }),
-                '--indent': `${indent}px`,
+                ...(horizontal && { '--indent': `${name.indent}px`, '--room': `${room}px` }),
               } as CSSProperties
             }
             onClick={() => onSelect(placed.id)}

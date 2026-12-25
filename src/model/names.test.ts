@@ -1,8 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { isReadable } from './names'
+import { isReadable, roomForName } from './names'
 
 /** Ten pixels per character, so the room below is easy to read as a number of letters. */
 const widthOf = (text: string) => [...text].length * 10
+
+describe('roomForName', () => {
+  const at = (main: number, branches = false) => ({ main, indent: 13, branches })
+
+  it('ends just before the next name', () => {
+    expect(roomForName(at(100), at(200), 1000)).toBe(94)
+  })
+
+  it('stays clear of a branch that comes in', () => {
+    expect(roomForName(at(100), at(200, true), 1000)).toBe(81)
+  })
+
+  it('runs to the end of the timeline after the last period', () => {
+    expect(roomForName(at(100), null, 1000)).toBe(887)
+  })
+
+  it('is never negative', () => {
+    expect(roomForName(at(100), at(102, true), 1000)).toBe(0)
+  })
+})
 
 describe('isReadable', () => {
   it('always shows a name that fits', () => {

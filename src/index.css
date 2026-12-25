@@ -859,6 +859,8 @@ main {
 
 .horizontal .label {
   left: calc(var(--head-main) + 13px);
+  width: max-content;
+  max-width: var(--room);
 }
 
 .vertical .label {
