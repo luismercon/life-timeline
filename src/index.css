@@ -85,7 +85,8 @@ ul {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -281,6 +282,7 @@ header button.step:hover:not(:disabled) {
   background: var(--zone);
 }
 
+.create svg,
 .theme svg,
 .step svg {
   display: block;
@@ -346,6 +348,12 @@ header .more-items button {
   height: 40px;
   border-color: transparent;
   text-align: left;
+}
+
+header .create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Messages ---------------------------------------------------------------- */
@@ -1121,6 +1129,342 @@ main {
   right: 16px;
 }
 
+/* Form -------------------------------------------------------------------- */
+
+.form {
+  width: min(880px, calc(100% - 32px));
+  height: calc(100dvh - 48px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--land);
+  box-shadow: var(--shadow);
+  color: inherit;
+}
+
+.form::backdrop {
+  background: rgb(10 12 15 / 55%);
+}
+
+.form form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.form-head,
+.form-foot {
+  flex: none;
+  padding: 12px 24px;
+  background: var(--band);
+}
+
+.form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.form-foot {
+  border-top: 1.5px solid var(--rule);
+}
+
+.form h2 {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.form h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.form-body {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 32px;
+  overflow-y: auto;
+}
+
+.form-intro {
+  max-width: 65ch;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.form section {
+  margin-top: 28px;
+}
+
+.form button {
+  height: var(--control);
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--land);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.form button:hover {
+  background: var(--zone);
+}
+
+.form button.primary {
+  background: var(--ink);
+  color: var(--land);
+}
+
+.form button.primary:hover {
+  background: var(--pressed);
+}
+
+.form button.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.form button.quiet:hover {
+  background: var(--zone);
+  color: var(--ink);
+}
+
+.form-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.form-track .field {
+  flex: 0 1 260px;
+}
+
+.form-track input {
+  font-weight: 700;
+}
+
+.form-track .quiet {
+  margin-left: auto;
+}
+
+/* In line with the middle of the field beside it. */
+.form-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-bottom: calc(var(--control) / 2 - 9px);
+  border-radius: 50%;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px 168px 130px;
+  gap: 10px 12px;
+  align-items: end;
+  margin-bottom: 14px;
+  padding: 10px 0 16px;
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.form-row legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 700;
+}
+
+.form-row .quiet {
+  justify-self: end;
+}
+
+.form-emoji {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.form .form-emoji button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-color: var(--rule);
+  font-size: 1.25rem;
+}
+
+/* Some emoji are dark themselves, so they need a light ground in both themes. */
+[data-theme='dark'] .form .form-emoji button {
+  background: #c9d0d8;
+}
+
+[data-theme='dark'] .form .form-emoji button:hover {
+  background: #e9edf1;
+}
+
+.form .form-emoji button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 1.5px var(--land),
+    0 0 0 4px var(--focus);
+}
+
+.field {
+  display: block;
+  min-width: 0;
+}
+
+.field > span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  height: var(--control);
+  padding: 0 10px;
+  border: 1.5px solid var(--ring);
+  border-radius: 6px;
+  background: var(--land);
+}
+
+.field textarea {
+  height: auto;
+  min-height: var(--control);
+  padding-block: 6px;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.field input:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+.field-name {
+  max-width: 420px;
+}
+
+.field-location {
+  grid-column: 1;
+}
+
+.field-description {
+  grid-column: span 2;
+}
+
+.field-ongoing {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--control);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.field-ongoing input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.form-errors {
+  max-height: 26vh;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  overflow-y: auto;
+  border: 1.5px solid var(--alarm);
+  border-radius: 6px;
+  background: var(--alarm-land);
+}
+
+.form-errors p {
+  font-weight: 700;
+}
+
+.form-errors li {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.form-status:not(:empty) {
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.form-actions .quiet {
+  margin: 0 auto 0 -12px;
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  .form {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .form-head,
+  .form-foot {
+    padding: 8px 12px;
+  }
+
+  .form-body {
+    padding: 14px 12px 24px;
+  }
+
+  /* Smaller text in a field makes phones zoom in on it. */
+  .field input,
+  .field textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .form-row .field-title,
+  .form-row .field-location,
+  .form-row .field-description {
+    grid-column: 1 / -1;
+  }
+
+  .form-row .quiet {
+    grid-column: 2;
+  }
+
+  /* Two rows of eight on most phones. */
+  .form-emoji {
+    gap: 6px 4px;
+  }
+
+  .form-actions button {
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+}
+
 /* File drop --------------------------------------------------------------- */
 
 .drop {
@@ -1179,6 +1523,7 @@ main {
 
 /* Tablets and small windows: icons say enough, so that one row still holds it all. */
 @media (max-width: 1150px) {
+  .create-name,
   .toggle-name {
     position: absolute;
     clip-path: inset(50%);

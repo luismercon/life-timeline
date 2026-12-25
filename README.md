@@ -17,6 +17,7 @@ Then open the address it prints.
 
 It opens with a sample life. Use **Open JSON**, or drop a file anywhere on the page, to see your own. **Download sample** gives you a file to start from. It is in the **…** menu.
 
+- **Create:** fill in a form instead of writing JSON. **Download JSON** saves it as a file that you can open later, and **Show on timeline** opens it right away. Landmarks come with a set of emoji to choose from. The browser keeps a half-filled form.
 - **Direction:** time runs from left to right on computers and tablets, and from top to bottom on phones. You can switch at any time.
 - **Zoom:** it starts with the whole life on screen. Zoom in to see single months.
 - **Any month:** point at it, and the sign at the bottom shows what was going on in every track.

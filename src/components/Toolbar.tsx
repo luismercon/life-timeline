@@ -7,6 +7,7 @@ interface Props {
   view: View
   onViewChange: (view: View) => void
   onOpen: (file: File) => void
+  onCreate: () => void
   onDownloadSample: () => void
   /** Absent while the sample is already showing. */
   onBackToSample?: () => void
@@ -21,7 +22,7 @@ const ZOOM_STEP = 0.1
 
 const clampZoom = (zoom: number) => Math.min(1, Math.max(0, Math.round(zoom * 100) / 100))
 
-export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackToSample }: Props) {
+export function Toolbar({ view, onViewChange, onOpen, onCreate, onDownloadSample, onBackToSample }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [theme, switchTheme] = useTheme()
   const zoomBy = (step: number) => onViewChange({ ...view, zoom: clampZoom(view.zoom + step) })
@@ -47,6 +48,12 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
           onClick={() => input.current?.click()}
         >
           Open JSON
+        </button>
+        <button type="button" className="create" title="Create a timeline" onClick={onCreate}>
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 15l.8-3.4L12 3.4a1.6 1.6 0 0 1 2.3 0l.3.3a1.6 1.6 0 0 1 0 2.3l-8.2 8.2L3 15Z" />
+          </svg>
+          <span className="create-name">Create</span>
         </button>
         <button type="button" className="more" popoverTarget="more" aria-label="More file actions">
           <svg viewBox="0 0 16 16" aria-hidden="true">

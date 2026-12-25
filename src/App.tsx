@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LandmarkDetail, PeriodDetail } from './components/Detail'
 import { FileDrop } from './components/FileDrop'
+import { LifeForm } from './components/LifeForm'
 import { Timeline } from './components/Timeline'
 import { Toolbar } from './components/Toolbar'
 import sampleJson from './data/sample-life.json?raw'
@@ -41,14 +42,16 @@ function initialState(): { source: Source; message: Message | null } {
   }
 }
 
-function downloadSample() {
-  const url = URL.createObjectURL(new Blob([sampleJson], { type: 'application/json' }))
+function download(json: string, fileName: string) {
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = 'sample-life.json'
+  link.download = fileName
   link.click()
   URL.revokeObjectURL(url)
 }
+
+const downloadSample = () => download(sampleJson, 'sample-life.json')
 
 export default function App() {
   const [initial] = useState(initialState)
@@ -57,6 +60,7 @@ export default function App() {
   const [view, setView] = useState(startView)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [message, setMessage] = useState(initial.message)
+  const [formOpen, setFormOpen] = useState(false)
   const [now] = useState(() => currentMonth())
 
   const layout = useMemo(() => layoutLife(source.life, now), [source, now])
@@ -126,6 +130,7 @@ export default function App() {
           view={view}
           onViewChange={setView}
           onOpen={openFile}
+          onCreate={() => setFormOpen(true)}
           onDownloadSample={downloadSample}
           onBackToSample={
             source.isSample
@@ -181,6 +186,10 @@ export default function App() {
           />
         )}
       </main>
+
+      {formOpen && (
+        <LifeForm onClose={() => setFormOpen(false)} onOpen={openFile} onDownload={download} />
+      )}
 
       <FileDrop onFile={openFile} />
     </div>
