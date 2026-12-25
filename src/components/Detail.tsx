@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { placeCard } from '../model/card'
+import { placeCard, type Spot } from '../model/card'
 import type { Orientation, Rect } from '../model/geometry'
 import type { PlacedLandmark, PlacedPeriod, PlacedTrack } from '../model/layout'
 import { formatDuration, formatMonth, formatRange } from '../model/month'
@@ -24,8 +24,9 @@ interface PanelProps {
 /**
  * Puts the card next to the item it is about and keeps it there while the timeline
  * scrolls or changes size. Without room beside the item, index.css decides.
+ * Returns the spot it took, to be passed as `keep` while scrolling.
  */
-function moveCard(card: HTMLElement, id: string, orientation: Orientation) {
+function moveCard(card: HTMLElement, id: string, orientation: Orientation, keep?: Spot) {
   const main = card.parentElement!
   const scroller = main.querySelector('.scroller')!
   const corner = main.querySelector('.corner')
@@ -36,7 +37,7 @@ function moveCard(card: HTMLElement, id: string, orientation: Orientation) {
     return { left: left - origin.left, top: top - origin.top, width, height }
   }
 
-  let at: { left: number; top: number } | null = null
+  let at: ReturnType<typeof placeCard> = null
   if (corner && item && !window.matchMedia(SMALL_SCREEN).matches) {
     // The corner is where the sticky years and track names end.
     const names = rectOf(corner)
@@ -50,32 +51,44 @@ function moveCard(card: HTMLElement, id: string, orientation: Orientation) {
       height: view.top + scroller.clientHeight - top,
     }
     const size = { width: card.offsetWidth, height: card.offsetHeight }
-    at = placeCard(orientation, rectOf(item), size, room)
+    const track = item.closest('.track')
+    const others = [...(track?.querySelectorAll('.period, .branch path') ?? [])]
+      .filter((other) => other !== item)
+      .map(rectOf)
+    at = placeCard(orientation, rectOf(item), size, room, others, keep)
   }
   card.style.inset = at ? `${at.top}px auto auto ${at.left}px` : ''
+  return at?.spot
 }
 
 function Panel({ id, orientation, color, kind, title, dates, location, description, onClose }: PanelProps) {
   const panel = useRef<HTMLElement>(null)
+  const spot = useRef<Spot>(undefined)
 
   // After every render, since zooming and turning the timeline move the item.
   useLayoutEffect(() => {
-    moveCard(panel.current!, id, orientation)
+    spot.current = moveCard(panel.current!, id, orientation)
   })
 
   useEffect(() => {
     const card = panel.current!
     const scroller = card.parentElement!.querySelector('.scroller')!
-    const move = () => moveCard(card, id, orientation)
+    const move = () => {
+      spot.current = moveCard(card, id, orientation)
+    }
+    // Changing sides halfway through a scroll would make the card jump about.
+    const follow = () => {
+      spot.current = moveCard(card, id, orientation, spot.current)
+    }
     const observer = new ResizeObserver(move)
     observer.observe(scroller)
     observer.observe(card)
     const sheet = scroller.querySelector('.sheet')
     if (sheet) observer.observe(sheet)
-    scroller.addEventListener('scroll', move, { passive: true })
+    scroller.addEventListener('scroll', follow, { passive: true })
     return () => {
       observer.disconnect()
-      scroller.removeEventListener('scroll', move)
+      scroller.removeEventListener('scroll', follow)
     }
   }, [id, orientation])
 

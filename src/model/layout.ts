@@ -1,4 +1,5 @@
 import { LINE_COLORS } from './color'
+import type { Orientation } from './geometry'
 import { monthName, yearOf, type Month } from './month'
 import type { Landmark, Life, Period, Track } from './schema'
 
@@ -160,7 +161,8 @@ export function landmarksAt(landmarks: PlacedLandmark[], month: Month): PlacedLa
 }
 
 const MIN_YEAR_GAP = 46
-const MIN_MONTH_GAP = 30
+/** Labels run along time in the horizontal view, so the month after a year needs the room of a year. */
+const MIN_MONTH_GAP = { horizontal: MIN_YEAR_GAP, vertical: 30 }
 const LABEL_ROOM = 42
 
 /** Years between labelled years, wide enough that labels never collide. */
@@ -182,9 +184,14 @@ export function shadedZones({ start, end }: Span, pxPerMonth: number): Span[] {
   return zones
 }
 
-export function axisTicks({ start, end }: Span, pxPerMonth: number): Tick[] {
+export function axisTicks(
+  { start, end }: Span,
+  pxPerMonth: number,
+  orientation: Orientation,
+): Tick[] {
   const step = yearStep(pxPerMonth)
-  const monthStep = [1, 3, 6].find((months) => months * pxPerMonth >= MIN_MONTH_GAP)
+  const minGap = MIN_MONTH_GAP[orientation]
+  const monthStep = [1, 3, 6].find((months) => months * pxPerMonth >= minGap)
   const ticks: Tick[] = []
   for (let month = start; month < end; month++) {
     if (month % 12 === 0) {

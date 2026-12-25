@@ -163,9 +163,19 @@ describe('the axis', () => {
 
   it('labels fewer years when zoomed out and adds months when zoomed in', () => {
     const span = { start: m('1990-01'), end: m('2010-01') }
-    const labels = (pxPerMonth: number) => axisTicks(span, pxPerMonth).map((tick) => tick.label)
+    const labels = (pxPerMonth: number) =>
+      axisTicks(span, pxPerMonth, 'horizontal').map((tick) => tick.label)
     expect(labels(1)).toEqual(['1990', '1995', '2000', '2005'])
-    expect(labels(40).slice(0, 3)).toEqual(['1990', 'Feb', 'Mar'])
+    expect(labels(48).slice(0, 3)).toEqual(['1990', 'Feb', 'Mar'])
+  })
+
+  it('leaves room for the year before the next month', () => {
+    const span = { start: m('1990-01'), end: m('2010-01') }
+    const second = (pxPerMonth: number, orientation: 'horizontal' | 'vertical') =>
+      axisTicks(span, pxPerMonth, orientation)[1].label
+    expect(second(10, 'horizontal')).toBe('Jul')
+    expect(second(16, 'horizontal')).toBe('Apr')
+    expect(second(10, 'vertical')).toBe('Apr')
   })
 
   it('shades every other stretch of years, cut to the range', () => {

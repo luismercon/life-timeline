@@ -184,7 +184,7 @@ export function Timeline({ layout, orientation, zoom, selectedId, onSelect }: Pr
 
             <div className="axis" aria-hidden="true" {...axisHandlers}>
               <div className="ticks">
-                {axisTicks(layout, pxPerMonth).map((tick) => (
+                {axisTicks(layout, pxPerMonth, orientation).map((tick) => (
                   <span
                     key={tick.month}
                     className={`tick ${tick.kind}`}
