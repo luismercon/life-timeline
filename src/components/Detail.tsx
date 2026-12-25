@@ -111,7 +111,7 @@ function Panel({ id, orientation, color, kind, title, dates, location, descripti
       role="dialog"
       aria-labelledby="detail-title"
       tabIndex={-1}
-      style={color ? ({ '--line': color } as CSSProperties) : undefined}
+      style={color ? ({ '--track': color } as CSSProperties) : undefined}
     >
       <p className="detail-kind">{kind}</p>
       <h2 id="detail-title">{title}</h2>

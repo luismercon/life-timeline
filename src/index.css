@@ -9,12 +9,59 @@
   --thread: #c5ccd2;
   --ring: #7b858f;
   --focus: #0b5fd9;
+  --guide: rgb(21 24 29 / 11%);
+  --raised: #ffffff;
+  --shadow: 0 12px 32px rgb(21 24 29 / 22%);
+  --pressed: #343a43;
+  --alarm: #c4231f;
+  --alarm-land: #fff0ee;
+  --veil: rgb(255 255 255 / 92%);
+  /* The sign at the bottom is dark in both themes. */
+  --sign: #15181d;
+  --sign-ink: #ffffff;
+  --sign-edge: #15181d;
+  --sign-seam: #ffffff;
+  /* Track colours darker than this are lifted to it, so that they show on a dark page. */
+  --darkest-line: 0;
   --control: 36px;
 
   font: 16px/1.35 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
   background: var(--land);
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e9edf1;
+    --muted: #a3adb8;
+    --land: #14171b;
+    --zone: #2a3038;
+    --rule: #3a424c;
+    --band: #1b1f24;
+    --thread: #434c57;
+    --ring: #7b858f;
+    --focus: #6aa5ff;
+    --guide: rgb(255 255 255 / 13%);
+    --raised: #20252b;
+    --shadow: 0 12px 32px rgb(0 0 0 / 55%);
+    --pressed: #c9d0d8;
+    --alarm: #ef6a62;
+    --alarm-land: #3a1b1a;
+    --veil: rgb(20 23 27 / 92%);
+    --sign: #23282f;
+    --sign-edge: #4a535e;
+    --sign-seam: transparent;
+    --darkest-line: 0.58;
+  }
+}
+
+/* Set wherever a track shows its colour, which arrives as --track. */
+.track,
+.badge,
+.detail {
+  --line: oklch(from var(--track) max(l, var(--darkest-line)) c h);
 }
 
 *,
@@ -141,7 +188,7 @@ header button.primary {
 }
 
 header button.primary:hover {
-  background: #343a43;
+  background: var(--pressed);
 }
 
 .toggle {
@@ -278,8 +325,12 @@ header .more {
   padding: 6px;
   border: 1.5px solid var(--ink);
   border-radius: 10px;
-  background: var(--land);
-  box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+
+header .more-items button:not(:hover) {
+  background: none;
 }
 
 header .more-items button {
@@ -298,8 +349,8 @@ header .more-items button {
   justify-content: space-between;
   gap: 24px;
   padding: 14px 24px;
-  background: #fff0ee;
-  border-block: 1.5px solid #c4231f;
+  background: var(--alarm-land);
+  border-block: 1.5px solid var(--alarm);
 }
 
 .message p {
@@ -556,6 +607,7 @@ main {
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  background: var(--line);
   font-size: 1.1875rem;
   font-weight: 800;
   line-height: 1;
@@ -577,7 +629,7 @@ main {
 }
 
 .guide {
-  background: rgb(21 24 29 / 11%);
+  background: var(--guide);
 }
 
 /* Landmarks: one marker in the strip, one line across every track. */
@@ -881,10 +933,10 @@ main {
   align-items: center;
   gap: 12px 32px;
   padding: 12px 24px 14px;
-  border-top: 3px solid var(--ink);
-  background: var(--ink);
-  box-shadow: inset 0 2px 0 var(--land);
-  color: var(--land);
+  border-top: 3px solid var(--sign-edge);
+  background: var(--sign);
+  box-shadow: inset 0 2px 0 var(--sign-seam);
+  color: var(--sign-ink);
 }
 
 .board-when {
@@ -995,8 +1047,8 @@ main {
   overflow-y: auto;
   border: 2px solid var(--line, var(--ink));
   border-radius: 10px;
-  background: var(--land);
-  box-shadow: 0 12px 32px rgb(21 24 29 / 22%);
+  background: var(--raised);
+  box-shadow: var(--shadow);
 }
 
 .detail:focus {
@@ -1058,7 +1110,7 @@ main {
   place-items: center;
   padding: 24px;
   border: 10px solid var(--focus);
-  background: rgb(255 255 255 / 92%);
+  background: var(--veil);
   font-size: 1.75rem;
   font-weight: 800;
   text-align: center;

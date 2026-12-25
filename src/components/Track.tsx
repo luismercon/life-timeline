@@ -79,7 +79,7 @@ export const Track = memo(function Track({
     <div
       className="track"
       data-dimmed={isDimmed(track, selectedId) || undefined}
-      style={{ '--line': track.color } as CSSProperties}
+      style={{ '--track': track.color } as CSSProperties}
     >
       {track.gaps.map((gap) => (
         <div key={gap.start} className="gap" style={along(gap, 0, 4)} />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { inkOn } from '../model/color'
 import type { PlacedTrack } from '../model/layout'
 
@@ -6,7 +7,7 @@ export function Badge({ track }: { track: PlacedTrack }) {
   return (
     <span
       className="badge"
-      style={{ background: track.color, color: inkOn(track.color) }}
+      style={{ '--track': track.color, color: inkOn(track.color) } as CSSProperties}
       aria-hidden="true"
     >
       {track.badge}
