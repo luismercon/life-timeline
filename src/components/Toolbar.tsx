@@ -145,6 +145,21 @@ export function Toolbar({ view, onViewChange, onOpen, onDownloadSample, onBackTo
           </button>
         </div>
 
+        {/* In its own tab, so that the timeline stays as it is. */}
+        <a
+          className="help-link"
+          href="/help.html"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Help (opens in a new tab)"
+          title="Help"
+        >
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="7.4" />
+            <path d="M6.9 7.2a2.1 2.1 0 1 1 3.2 1.8c-.8.5-1.1.8-1.1 1.6M9 12.9v.01" />
+          </svg>
+        </a>
+
         <button
           type="button"
           className="theme"

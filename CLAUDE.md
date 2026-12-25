@@ -42,4 +42,6 @@ Data flows one way: JSON text → `parseLife` (`src/model/schema.ts`) → `layou
 
 **Scroll position is anchored to a month.** `Timeline.tsx` keeps the centre month in a ref and scrolls back to it after zooming or switching orientation. Only scrolling by the user may change the anchor, so `handleScroll` ignores the positions the component set itself.
 
+**The help page is a second page, not a route.** `help.html` starts `src/help/`. Its pictures are drawn by the app's own components, so they follow changes to the drawing, but its text does not: update it, together with `README.md`, when a feature or the JSON format changes.
+
 **Validation messages are part of the interface.** `schema.ts` reports every problem at once, naming the track and period ("Education, period 3 (Heimdal School): ...") or the landmark ("Landmark 2 (Daughter born): ..."). Tests assert the exact wording.
